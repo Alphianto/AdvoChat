@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reject Appointment — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static 'logo_L.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#00897b;--teal2:#00695c;--teal-lt:#4db6ac;--teal-glow:rgba(0,137,123,0.18);--dark:#060f0e;--dark2:#091614;--card:#0d1e1b;--card2:#112320;--border:rgba(0,137,123,0.18);--border2:rgba(255,255,255,0.06);--muted:rgba(255,255,255,0.42);--muted2:rgba(255,255,255,0.22);--white:#ffffff;--red:#ef4444;--sidebar-w:240px;}
+  body.light-mode{--dark:#eef4f2;--dark2:#dceee9;--card:#ffffff;--card2:#f0f8f5;--border:rgba(0,137,123,0.22);--border2:rgba(0,0,0,0.08);--muted:rgba(0,0,0,0.5);--muted2:rgba(0,0,0,0.3);--white:#0a1a17;--teal-glow:rgba(0,137,123,0.10);}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;transition:background 0.25s,color 0.25s;}
+
+  .sidebar{width:var(--sidebar-w);background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 0.3s,background 0.25s;}
+  .sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid var(--border2);text-decoration:none;}
+  .sidebar-brand img{width:32px;height:32px;object-fit:contain;}
+  .brand-text-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);line-height:1;}
+  .brand-text-sub{font-size:9px;color:var(--teal-lt);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+  .sidebar-profile{padding:14px 18px;border-bottom:1px solid var(--border2);}
+  .sp-wrap{display:flex;align-items:center;gap:11px;}
+  .sp-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--teal);background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .sp-avatar img{width:100%;height:100%;object-fit:cover;}
+  .sp-info{overflow:hidden;min-width:0;}
+  .sp-name{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .verified-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);color:#22c55e;font-size:9px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:5px;letter-spacing:0.5px;}
+  .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+  .nav-group-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:0 8px;margin:12px 0 4px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all 0.18s;margin-bottom:1px;}
+  .nav-item:hover{background:var(--teal-glow);color:var(--white);}
+  .nav-item.active{background:rgba(0,137,123,0.2);color:var(--teal-lt);border-left:3px solid var(--teal);padding-left:7px;}
+  .nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+  .nav-badge.teal{background:var(--teal);}
+  .sidebar-footer{padding:12px 10px;border-top:1px solid var(--border2);}
+  .logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:rgba(239,68,68,0.65);text-decoration:none;transition:all 0.18s;width:100%;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .logout-btn:hover{background:rgba(239,68,68,0.08);color:var(--red);}
+
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+  .topbar{position:sticky;top:0;z-index:90;background:rgba(6,15,14,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border2);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;transition:background 0.25s;}
+  body.light-mode .topbar{background:rgba(238,244,242,0.96);}
+  .topbar-left{display:flex;align-items:center;gap:10px;}
+  .topbar-right{display:flex;align-items:center;gap:8px;}
+  .back-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:8px;border:1px solid var(--border2);transition:all 0.18s;}
+  .back-btn:hover{border-color:var(--teal);color:var(--teal-lt);}
+  .topbar-title{font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--white);}
+  .theme-toggle{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:8px;padding:3px;}
+  body.light-mode .theme-toggle{background:rgba(0,0,0,0.05);}
+  .theme-btn{padding:5px 9px;border:none;border-radius:6px;cursor:pointer;font-size:13px;background:none;color:var(--muted);transition:all 0.18s;line-height:1;font-family:'DM Sans',sans-serif;}
+  .theme-btn.active{background:var(--teal-glow);color:var(--teal-lt);}
+
+  .content{padding:28px 32px;max-width:700px;}
+
+  .client-card{background:var(--card2);border:1px solid rgba(239,68,68,0.2);border-radius:14px;padding:22px;margin-bottom:24px;display:flex;gap:18px;align-items:flex-start;animation:fadeUp 0.4s ease both;position:relative;overflow:hidden;}
+  .client-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),transparent);}
+  .client-avatar{width:50px;height:50px;border-radius:12px;background:rgba(239,68,68,0.1);border:2px solid rgba(239,68,68,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fca5a5;font-family:'Cinzel',serif;flex-shrink:0;}
+  .client-name{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px;}
+  .client-meta{display:flex;gap:16px;flex-wrap:wrap;}
+  .meta-item{font-size:12px;color:var(--muted);}
+  .meta-item strong{color:var(--white);font-weight:500;}
+
+  .form-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;animation:fadeUp 0.4s 0.1s ease both;}
+  .form-card-head{padding:20px 24px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px;}
+  .form-card-icon{width:36px;height:36px;border-radius:9px;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .form-card-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--white);}
+  .form-card-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .form-card-body{padding:24px;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;}
+  .field textarea{width:100%;padding:13px 14px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:10px;font-size:14px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;transition:all 0.2s;resize:vertical;min-height:110px;}
+  .field textarea::placeholder{color:rgba(255,255,255,0.15);}
+  .field textarea:focus{border-color:var(--red);background:rgba(239,68,68,0.04);box-shadow:0 0 0 3px rgba(239,68,68,0.08);}
+  .field-hint{font-size:11px;color:var(--muted2);margin-top:5px;}
+  .warn-banner{display:flex;gap:10px;align-items:flex-start;padding:13px 16px;border-radius:10px;margin-bottom:20px;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);font-size:12px;color:rgba(252,165,165,0.85);line-height:1.6;}
+
+  .form-actions{display:flex;gap:12px;align-items:center;padding:20px 24px;border-top:1px solid var(--border2);background:rgba(0,0,0,0.15);}
+  .btn-danger{padding:12px 28px;border-radius:10px;border:none;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;background:var(--red);color:#fff;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(239,68,68,0.25);}
+  .btn-danger:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .btn-secondary{padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;background:none;color:var(--muted);border:1.5px solid var(--border2);cursor:pointer;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;gap:8px;}
+  .btn-secondary:hover{border-color:var(--teal);color:var(--teal-lt);}
+
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none;}
+  .hamburger span{display:block;width:18px;height:2px;background:var(--muted);border-radius:2px;}
+  @media(max-width:768px){.main{margin-left:0;}.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.hamburger{display:flex;}.content{padding:20px 16px;}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/_lawyer_sidebar.html' with active_page='appointments' %}
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><span></span><span></span><span></span></button>
+      <a href="{% url 'lawyer_appointments' %}" class="back-btn">← Appointments</a>
+      <span class="topbar-title">Reject Appointment</span>
+    </div>
+    <div class="topbar-right">
+      <div class="theme-toggle">
+        <button class="theme-btn" id="lDark"  onclick="lawyerSetTheme('dark')"  title="Dark">🌙</button>
+        <button class="theme-btn" id="lLight" onclick="lawyerSetTheme('light')" title="Light">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="client-card">
+      <div class="client-avatar">{{ appointment.client.username|first|upper }}</div>
+      <div>
+        <div class="client-name">{{ appointment.client.get_full_name|default:appointment.client.username }}</div>
+        <div class="client-meta">
+          <div class="meta-item">📅 <strong>{{ appointment.visiting_date|date:"d F Y" }}</strong></div>
+          <div class="meta-item">📧 <strong>{{ appointment.client.email }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-card">
+        <div class="form-card-head">
+          <div class="form-card-icon">✕</div>
+          <div>
+            <div class="form-card-title">Reject Appointment</div>
+            <div class="form-card-sub">Please provide a reason so the client can seek help elsewhere</div>
+          </div>
+        </div>
+        <div class="form-card-body">
+          <div class="warn-banner">⚠️ This action cannot be undone. The client will see your rejection reason.</div>
+          <div class="field">
+            <label>Reason for Rejection *</label>
+            <textarea name="remarks" required placeholder="e.g. I am currently unable to take on new cases in this area. I recommend reaching out to another advocate specialising in this matter..."></textarea>
+            <div class="field-hint">Be professional and helpful — suggest alternatives if possible</div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-danger">✕ Confirm Rejection</button>
+          <a href="{% url 'accept_appointment' appointment.pk %}" class="btn-secondary">← Accept Instead</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function lawyerSetTheme(t){document.body.classList.toggle('light-mode',t==='light');localStorage.setItem('lawyer_theme',t);document.getElementById('lDark').classList.toggle('active',t==='dark');document.getElementById('lLight').classList.toggle('active',t==='light');}
+  document.addEventListener('click',function(e){const s=document.getElementById('sidebar');if(s&&s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open');});
+  document.addEventListener('DOMContentLoaded',function(){lawyerSetTheme(localStorage.getItem('lawyer_theme')||'dark');});
+</script>
+</body>
+</html>

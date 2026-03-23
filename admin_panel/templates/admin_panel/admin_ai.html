@@ -1,0 +1,138 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}AI Monitor — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.ccrd{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+.ccrd-top{padding:16px 20px 10px;}
+.ccrd-title{font-size:13px;font-weight:700;color:var(--text);}
+.ccrd-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.ccrd-body{padding:0 14px 16px;height:180px;position:relative;}
+.flag-row{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s;}
+.flag-row:last-child{border-bottom:none;}
+.flag-row:hover{background:var(--red-glow);}
+.flag-query{font-size:12px;color:var(--text);font-weight:600;margin-bottom:3px;}
+.flag-response{font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45;}
+.flag-meta{display:flex;align-items:center;gap:8px;}
+@media(max-width:1100px){.charts-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">🤖</div>
+    <div>
+      <div class="ph-title">AI Monitor</div>
+      <div class="ph-sub">Chatbot usage, accuracy tracking, flagged responses, and token consumption</div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="cards-row" style="margin-bottom:20px;">
+  <div class="wcard wc-red" style="animation-delay:.00s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-red">💬</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#e11d48" stroke-dasharray="85 28" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#e11d48">+22%</text></svg>
+    </div>
+    <div class="wc-num">{{ ai_chats_today }}</div>
+    <div class="wc-label">Chats Today</div>
+    <div class="wc-sub up">↑ {{ ai_chats_today }} sessions active</div>
+  </div>
+  <div class="wcard wc-gold" style="animation-delay:.05s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-gold">🚩</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#d97706" stroke-dasharray="15 98" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#d97706">{{ flagged_count }}</text></svg>
+    </div>
+    <div class="wc-num">{{ flagged_count }}</div>
+    <div class="wc-label">Flagged Responses</div>
+    <div class="wc-sub warn">⚠ Needs review</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.10s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-blue">🔢</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#2563eb" stroke-dasharray="70 43" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#2563eb">{{ token_pct }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ tokens_used }}k</div>
+    <div class="wc-label">Tokens Used</div>
+    <div class="wc-sub warn">{{ token_pct }}% of monthly quota</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.15s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-green">✅</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#16a34a" stroke-dasharray="90 23" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#16a34a">{{ ai_accuracy }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ ai_accuracy }}%</div>
+    <div class="wc-label">Accuracy Rate</div>
+    <div class="wc-sub up">↑ Excellent</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="ccrd">
+    <div class="ccrd-top"><div class="ccrd-title">💬 Daily Chat Volume — This Month</div><div class="ccrd-sub">Total AI sessions per day</div></div>
+    <div class="ccrd-body"><canvas id="aiLine"></canvas></div>
+  </div>
+  <div class="ccrd">
+    <div class="ccrd-top"><div class="ccrd-title">🔢 Token Usage — This Month</div><div class="ccrd-sub">API token consumption trend</div></div>
+    <div class="ccrd-body"><canvas id="tokenBar"></canvas></div>
+  </div>
+</div>
+
+<!-- Flagged responses -->
+<div class="tc">
+  <div class="tc-h">
+    <div class="tc-title">🚩 Flagged AI Responses — Needs Review</div>
+    <span style="font-size:11px;color:var(--muted);">{{ flagged_count }} open flags</span>
+  </div>
+  {% if flagged_responses %}
+    {% for flag in flagged_responses %}
+    <div class="flag-row">
+      <div class="dav da2">
+        {% if flag.user.profile_photo %}<img src="{{ flag.user.profile_photo.url }}" alt="">{% else %}{{ flag.user.username|first|upper }}{% endif %}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="flag-query">Query: "{{ flag.query|truncatechars:80 }}"</div>
+        <div class="flag-response">AI Response: {{ flag.ai_response|truncatechars:120 }}</div>
+        <div class="flag-meta">
+          <span class="badge b-p">{{ flag.flag_reason }}</span>
+          <span style="font-size:10px;color:var(--muted2);">@{{ flag.user.username }} · {{ flag.created_at|timesince }} ago</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+        <form method="POST" action="{% url 'admin_resolve_ai_flag' flag.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="resolve">
+          <button type="submit" class="abtn ab-ok">✓ Mark OK</button>
+        </form>
+        <form method="POST" action="{% url 'admin_resolve_ai_flag' flag.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="fix">
+          <button type="submit" class="abtn ab-rj">Fix KB</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="padding:32px;text-align:center;color:var(--muted);font-size:12px;">✅ No flagged responses — AI is performing well!</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+const aiDaily = {{ ai_daily_data|safe }};
+const tokenDaily = {{ token_daily_data|safe }};
+const t=document.documentElement.getAttribute('data-theme');
+function cO(){
+  const g=t==='dark'?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+  const tx=t==='dark'?'rgba(240,240,255,0.45)':'rgba(26,26,46,0.45)';
+  return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:tx,font:{size:10}},grid:{color:g}},y:{ticks:{color:tx,font:{size:10}},grid:{color:g}}}};
+}
+const days=Array.from({length:aiDaily.length},(_,i)=>i+1+'');
+new Chart(document.getElementById('aiLine'),{type:'line',data:{labels:days,datasets:[{label:'Chats',data:aiDaily,borderColor:'#e11d48',backgroundColor:'rgba(225,29,72,0.08)',fill:true,tension:.4,pointRadius:0}]},options:cO()});
+new Chart(document.getElementById('tokenBar'),{type:'bar',data:{labels:days,datasets:[{label:'Tokens (k)',data:tokenDaily,backgroundColor:'rgba(37,99,235,0.70)',borderRadius:4}]},options:cO()});
+{% endblock %}

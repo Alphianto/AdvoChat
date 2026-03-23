@@ -1,0 +1,168 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Broadcast — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.bc-grid{display:grid;grid-template-columns:1fr 360px;gap:20px;}
+.bc-form{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+.bc-head{padding:16px 20px;border-bottom:1px solid var(--border);}
+.bc-body{padding:22px;display:flex;flex-direction:column;gap:16px;}
+.bc-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px;}
+.bc-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.bc-chip{padding:8px 18px;border-radius:22px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);background:none;color:var(--muted);transition:all .18s;font-family:'DM Sans',sans-serif;}
+.bc-chip:hover{border-color:var(--red-border);color:var(--red);}
+.bc-chip.sel{background:var(--red-glow);border-color:var(--red-border);color:var(--red);}
+.bc-inp{width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .18s;}
+.bc-inp:focus{border-color:var(--red-border);}
+.bc-preview{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:12px;color:var(--muted);min-height:80px;}
+.history-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+.hist-item{display:flex;align-items:flex-start;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);transition:background .15s;}
+.hist-item:last-child{border-bottom:none;}
+.hist-item:hover{background:var(--red-glow);}
+.hist-ico{width:34px;height:34px;border-radius:10px;background:var(--red-glow);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.hist-body{flex:1;min-width:0;}
+.hist-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.hist-meta{font-size:10px;color:var(--muted);}
+.hist-time{font-size:10px;color:var(--muted2);white-space:nowrap;}
+.char-count{font-size:10px;color:var(--muted);text-align:right;margin-top:4px;}
+@media(max-width:900px){.bc-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">📢</div>
+    <div>
+      <div class="ph-title">Broadcast Announcements</div>
+      <div class="ph-sub">Send notifications to all lawyers, all clients, or everyone on the platform</div>
+    </div>
+  </div>
+</div>
+
+<div class="bc-grid">
+  <!-- Compose form -->
+  <div class="bc-form">
+    <div class="bc-head"><div class="tc-title">✍️ Compose Announcement</div></div>
+    <div class="bc-body">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div>
+          <div class="bc-lbl">Send To</div>
+          <div class="bc-chips">
+            <label class="bc-chip sel" id="chip-all">
+              <input type="radio" name="audience" value="all" style="display:none;" checked> Everyone
+            </label>
+            <label class="bc-chip" id="chip-lawyers">
+              <input type="radio" name="audience" value="lawyers" style="display:none;"> All Lawyers
+            </label>
+            <label class="bc-chip" id="chip-clients">
+              <input type="radio" name="audience" value="clients" style="display:none;"> All Clients
+            </label>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:6px;" id="audienceHint">
+            Will notify all {{ total_users }} registered users
+          </div>
+        </div>
+
+        <div>
+          <div class="bc-lbl">Notification Type</div>
+          <select name="notif_type" class="bc-inp" style="appearance:none;">
+            <option value="general">📢 General Announcement</option>
+            <option value="maintenance">🔧 System Maintenance</option>
+            <option value="feature">✨ New Feature</option>
+            <option value="policy">📜 Policy Update</option>
+            <option value="urgent">🚨 Urgent Alert</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="bc-lbl">Title *</div>
+          <input type="text" name="title" class="bc-inp" placeholder="Announcement title..." required maxlength="200"
+            id="titleInp" oninput="updatePreview()">
+        </div>
+
+        <div>
+          <div class="bc-lbl">Message *</div>
+          <textarea name="message" class="bc-inp" rows="5" placeholder="Write your message clearly and concisely..."
+            required maxlength="500" id="msgInp" oninput="updatePreview()"></textarea>
+          <div class="char-count"><span id="charCount">0</span>/500 characters</div>
+        </div>
+
+        <div>
+          <div class="bc-lbl">Preview</div>
+          <div class="bc-preview" id="bcPreview">Your message will appear here...</div>
+        </div>
+
+        <button type="submit" class="ph-btn" style="width:100%;justify-content:center;">📢 Send Broadcast</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div>
+    <div class="tc-title" style="margin-bottom:12px;font-size:13px;font-weight:700;color:var(--text);">📋 Recent Broadcasts</div>
+    <div class="history-card">
+      {% for b in broadcast_history %}
+      <div class="hist-item">
+        <div class="hist-ico">📢</div>
+        <div class="hist-body">
+          <div class="hist-title">{{ b.title }}</div>
+          <div class="hist-meta">
+            To: <strong>{{ b.get_audience_display }}</strong> · {{ b.sent_count }} notified
+          </div>
+        </div>
+        <div class="hist-time">{{ b.created_at|timesince }} ago</div>
+      </div>
+      {% empty %}
+      <div style="padding:28px;text-align:center;color:var(--muted);font-size:12px;">No broadcasts sent yet</div>
+      {% endfor %}
+    </div>
+
+    <!-- Quick stats -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+      <div class="tc" style="margin-bottom:0;padding:16px 18px;">
+        <div style="font-size:22px;font-family:'Cinzel',serif;font-weight:700;color:var(--text);">{{ total_lawyers_count }}</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Lawyers</div>
+      </div>
+      <div class="tc" style="margin-bottom:0;padding:16px 18px;">
+        <div style="font-size:22px;font-family:'Cinzel',serif;font-weight:700;color:var(--text);">{{ total_clients_count }}</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Clients</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+// Chip selection
+document.querySelectorAll('.bc-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.bc-chip').forEach(c=>c.classList.remove('sel'));
+    chip.classList.add('sel');
+    const val = chip.querySelector('input').value;
+    const hint = document.getElementById('audienceHint');
+    if(val==='all') hint.textContent='Will notify all {{ total_users }} registered users';
+    else if(val==='lawyers') hint.textContent='Will notify {{ total_lawyers_count }} verified lawyers';
+    else hint.textContent='Will notify {{ total_clients_count }} registered clients';
+  });
+});
+
+function updatePreview(){
+  const t=document.getElementById('titleInp').value;
+  const m=document.getElementById('msgInp').value;
+  const p=document.getElementById('bcPreview');
+  const cc=document.getElementById('charCount');
+  cc.textContent=m.length;
+  cc.style.color=m.length>450?'var(--red)':'var(--muted)';
+  if(t||m){
+    p.innerHTML='<strong style="color:var(--text);font-size:13px;">'+t+'</strong>'+(m?'<br><span style="color:var(--muted);font-size:11px;margin-top:4px;display:block;">'+m+'</span>':'');
+  } else {
+    p.textContent='Your message will appear here...';
+  }
+}
+{% endblock %}

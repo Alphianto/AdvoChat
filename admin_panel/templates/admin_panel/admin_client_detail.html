@@ -1,0 +1,225 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}{{ client.get_full_name|default:client.username }} — Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.detail-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;margin-bottom:20px;}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column;align-items:center;
+  text-align:center;animation:fadeUp .4s ease both;}
+.pcard-av{width:80px;height:80px;border-radius:50%;border:3px solid var(--red-border);
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;
+  color:#fff;font-family:'Cinzel',serif;margin-bottom:14px;overflow:hidden;
+  background:linear-gradient(135deg,#e11d48,#9f1239);}
+.pcard-av img{width:100%;height:100%;object-fit:cover;}
+.pcard-name{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.pcard-user{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.pcard-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+  width:100%;padding:7px 0;border-bottom:1px solid var(--border);}
+.pcard-row:last-of-type{border-bottom:none;}
+.pcard-ico{font-size:14px;flex-shrink:0;}
+.pcard-actions{display:flex;gap:8px;margin-top:18px;width:100%;flex-wrap:wrap;}
+.pcard-btn{flex:1;padding:9px;border-radius:10px;font-size:12px;font-weight:700;
+  border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:6px;}
+.pb-ban{background:var(--red-glow);color:var(--red);border:1px solid var(--red-border);}
+.pb-ban:hover{background:rgba(225,29,72,.22);}
+.pb-unban{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.pb-unban:hover{background:rgba(22,163,74,.22);}
+.pb-back{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+.pb-back:hover{border-color:var(--red-border);color:var(--text);}
+
+.right-col{display:flex;flex-direction:column;gap:16px;}
+.tab-row{display:flex;gap:8px;margin-bottom:0;flex-wrap:wrap;}
+.tab-btn{padding:7px 18px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);
+  background:none;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+.tab-btn:hover{border-color:var(--red-border);color:var(--red);}
+.tab-btn.active{background:var(--red-glow);border-color:var(--red-border);color:var(--red);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.stat-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sm-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;
+  box-shadow:var(--shadow);text-align:center;}
+.sm-val{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--text);}
+.sm-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr;}.stat-mini{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.stat-mini{grid-template-columns:1fr 1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Back breadcrumb -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+  <a href="{% url 'admin_clients' %}" style="font-size:12px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:4px;">
+    ← Back to Clients
+  </a>
+  <span style="color:var(--muted2);font-size:12px;">/</span>
+  <span style="font-size:12px;color:var(--text);">{{ client.get_full_name|default:client.username }}</span>
+</div>
+
+<div class="detail-grid">
+
+  <!-- LEFT: Profile card -->
+  <div class="profile-card">
+    <div class="pcard-av">
+      {% if client.profile_photo %}
+        <img src="{{ client.profile_photo.url }}" alt="">
+      {% else %}
+        {{ client.username|first|upper }}
+      {% endif %}
+    </div>
+    <div class="pcard-name">{{ client.get_full_name|default:client.username }}</div>
+    <div class="pcard-user">@{{ client.username }}</div>
+
+    {% if client.is_active %}
+      <span class="badge b-v" style="margin-bottom:14px;">✅ Active Account</span>
+    {% else %}
+      <span class="badge b-r" style="margin-bottom:14px;">🚫 Banned</span>
+    {% endif %}
+
+    <div style="width:100%;">
+      <div class="pcard-row"><span class="pcard-ico">✉️</span>{{ client.email|default:"—" }}</div>
+      <div class="pcard-row"><span class="pcard-ico">📱</span>{{ client.phone|default:"Not provided" }}</div>
+      <div class="pcard-row"><span class="pcard-ico">📅</span>Joined {{ client.date_joined|date:"d M Y" }}</div>
+      <div class="pcard-row"><span class="pcard-ico">⚖️</span>{{ total_cases }} case{{ total_cases|pluralize }}</div>
+      <div class="pcard-row"><span class="pcard-ico">📋</span>{{ total_appts }} appointment{{ total_appts|pluralize }}</div>
+      <div class="pcard-row"><span class="pcard-ico">🕐</span>Last login: {{ client.last_login|date:"d M Y H:i"|default:"Never" }}</div>
+    </div>
+
+    <div class="pcard-actions">
+      <a href="{% url 'admin_clients' %}" class="pcard-btn pb-back">← Back</a>
+      {% if client.is_active %}
+        <a href="{% url 'admin_ban_client' client.pk %}"
+           class="pcard-btn pb-ban"
+           onclick="return confirm('Ban @{{ client.username }}?')">🚫 Ban</a>
+      {% else %}
+        <a href="{% url 'admin_unban_client' client.pk %}" class="pcard-btn pb-unban">✅ Unban</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RIGHT: Tabs -->
+  <div class="right-col">
+
+    <!-- Mini stats -->
+    <div class="stat-mini">
+      <div class="sm-card"><div class="sm-val">{{ total_cases }}</div><div class="sm-lbl">Cases</div></div>
+      <div class="sm-card"><div class="sm-val">{{ active_cases }}</div><div class="sm-lbl">Active</div></div>
+      <div class="sm-card"><div class="sm-val">{{ total_appts }}</div><div class="sm-lbl">Appointments</div></div>
+      <div class="sm-card"><div class="sm-val" style="color:var(--green);">{{ accepted_appts }}</div><div class="sm-lbl">Accepted</div></div>
+    </div>
+
+    <!-- Tab buttons -->
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('cases', this)">⚖️ Cases ({{ total_cases }})</button>
+      <button class="tab-btn" onclick="switchTab('appts', this)">📅 Appointments ({{ total_appts }})</button>
+      <button class="tab-btn" onclick="switchTab('notifs', this)">🔔 Notifications ({{ total_notifs }})</button>
+    </div>
+
+    <!-- Cases tab -->
+    <div class="tab-content active" id="tab-cases">
+      <div class="tc" style="margin-bottom:0;">
+        <div class="tc-h"><div class="tc-title">All Cases</div></div>
+        <table class="gt">
+          <thead><tr><th>Case Title</th><th>Lawyer</th><th>Type</th><th>Next Hearing</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for case in cases %}
+            <tr>
+              <td style="font-weight:600;max-width:180px;">{{ case.case_title }}</td>
+              <td>
+                <div class="ucell">
+                  <div class="dav da1">
+                    {% if case.lawyer.profile_photo %}<img src="{{ case.lawyer.profile_photo.url }}" alt="">{% else %}{{ case.lawyer.full_name|first|upper }}{% endif %}
+                  </div>
+                  <div class="um">Adv. {{ case.lawyer.full_name }}</div>
+                </div>
+              </td>
+              <td><span class="badge b-a">{{ case.get_case_type_display }}</span></td>
+              <td style="font-size:11px;{% if case.next_hearing_date %}color:var(--amber);{% else %}color:var(--muted);{% endif %}">
+                {{ case.next_hearing_date|date:"d M Y"|default:"TBD" }}
+              </td>
+              <td>
+                {% if case.status == 'active' %}<span class="badge b-v">Active</span>
+                {% elif case.status == 'adjourned' %}<span class="badge b-p">Adjourned</span>
+                {% elif case.status == 'disposed' %}<span class="badge b-g">Disposed</span>
+                {% else %}<span class="badge b-r">{{ case.get_status_display }}</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">No cases yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Appointments tab -->
+    <div class="tab-content" id="tab-appts">
+      <div class="tc" style="margin-bottom:0;">
+        <div class="tc-h"><div class="tc-title">All Appointments</div></div>
+        <table class="gt">
+          <thead><tr><th>Lawyer</th><th>Date</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for appt in appointments %}
+            <tr>
+              <td>
+                <div class="ucell">
+                  <div class="dav da1">
+                    {% if appt.lawyer.profile_photo %}<img src="{{ appt.lawyer.profile_photo.url }}" alt="">{% else %}{{ appt.lawyer.full_name|first|upper }}{% endif %}
+                  </div>
+                  <div class="um">Adv. {{ appt.lawyer.full_name }}</div>
+                </div>
+              </td>
+              <td style="font-size:11px;color:var(--muted);">{{ appt.visiting_date|date:"d M Y" }}</td>
+              <td style="font-size:11px;color:var(--muted);max-width:180px;">{{ appt.reason|truncatechars:60 }}</td>
+              <td>
+                {% if appt.status == 'accepted' %}<span class="badge b-v">Accepted</span>
+                {% elif appt.status == 'pending' %}<span class="badge b-p">Pending</span>
+                {% elif appt.status == 'rejected' %}<span class="badge b-r">Rejected</span>
+                {% else %}<span class="badge b-g">{{ appt.get_status_display }}</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">No appointments yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Notifications tab -->
+    <div class="tab-content" id="tab-notifs">
+      <div class="tc" style="margin-bottom:0;">
+        <div class="tc-h"><div class="tc-title">Notifications</div></div>
+        {% for notif in notifications %}
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);transition:background .15s;"
+             onmouseover="this.style.background='var(--red-glow)'" onmouseout="this.style.background=''">
+          <div style="width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;
+            background:{% if notif.notif_type == 'appointment_accepted' %}var(--green){% elif notif.notif_type == 'appointment_rejected' %}var(--red){% elif notif.notif_type == 'new_chat' %}var(--blue){% else %}var(--gold-lt){% endif %};"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:600;color:var(--text);">{{ notif.title }}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ notif.message|truncatechars:100 }}</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted2);white-space:nowrap;">{{ notif.created_at|timesince }} ago</div>
+        </div>
+        {% empty %}
+        <div style="padding:24px;text-align:center;color:var(--muted);font-size:12px;">No notifications</div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+{% endblock %}

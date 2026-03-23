@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vakalatnama — {{ case.case_title }}</title>
+<link rel="icon" type="image/png" href="{% static 'logo_L.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#00897b;--teal2:#00695c;--teal-lt:#4db6ac;--teal-glow:rgba(0,137,123,0.18);--dark:#060f0e;--dark2:#091614;--card:#0d1e1b;--card2:#112320;--border:rgba(0,137,123,0.18);--border2:rgba(255,255,255,0.06);--muted:rgba(255,255,255,0.42);--muted2:rgba(255,255,255,0.22);--white:#ffffff;--purple:#8b5cf6;--sidebar-w:240px;}
+  body.light-mode{--dark:#eef4f2;--dark2:#dceee9;--card:#ffffff;--card2:#f0f8f5;--border:rgba(0,137,123,0.22);--border2:rgba(0,0,0,0.08);--muted:rgba(0,0,0,0.5);--muted2:rgba(0,0,0,0.3);--white:#0a1a17;--teal-glow:rgba(0,137,123,0.10);}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;transition:background 0.25s,color 0.25s;}
+
+  .sidebar{width:var(--sidebar-w);background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 0.3s,background 0.25s;}
+  .sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid var(--border2);text-decoration:none;}
+  .sidebar-brand img{width:32px;height:32px;object-fit:contain;}
+  .brand-text-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);line-height:1;}
+  .brand-text-sub{font-size:9px;color:var(--teal-lt);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+  .sidebar-profile{padding:14px 18px;border-bottom:1px solid var(--border2);}
+  .sp-wrap{display:flex;align-items:center;gap:11px;}
+  .sp-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--teal);background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .sp-avatar img{width:100%;height:100%;object-fit:cover;}
+  .sp-info{overflow:hidden;min-width:0;}
+  .sp-name{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .verified-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);color:#22c55e;font-size:9px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:5px;letter-spacing:0.5px;}
+  .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+  .nav-group-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:0 8px;margin:12px 0 4px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all 0.18s;margin-bottom:1px;}
+  .nav-item:hover{background:var(--teal-glow);color:var(--white);}
+  .nav-item.active{background:rgba(0,137,123,0.2);color:var(--teal-lt);border-left:3px solid var(--teal);padding-left:7px;}
+  .nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--red,#ef4444);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+  .nav-badge.teal{background:var(--teal);}
+  .sidebar-footer{padding:12px 10px;border-top:1px solid var(--border2);}
+  .logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:rgba(239,68,68,0.65);text-decoration:none;transition:all 0.18s;width:100%;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .logout-btn:hover{background:rgba(239,68,68,0.08);color:#ef4444;}
+
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+  .topbar{position:sticky;top:0;z-index:90;background:rgba(6,15,14,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border2);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;transition:background 0.25s;}
+  body.light-mode .topbar{background:rgba(238,244,242,0.96);}
+  .topbar-left{display:flex;align-items:center;gap:10px;}
+  .topbar-right{display:flex;align-items:center;gap:8px;}
+  .back-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:8px;border:1px solid var(--border2);transition:all 0.18s;}
+  .back-btn:hover{border-color:var(--teal);color:var(--teal-lt);}
+  .topbar-title{font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--white);}
+  .theme-toggle{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:8px;padding:3px;}
+  body.light-mode .theme-toggle{background:rgba(0,0,0,0.05);}
+  .theme-btn{padding:5px 9px;border:none;border-radius:6px;cursor:pointer;font-size:13px;background:none;color:var(--muted);transition:all 0.18s;line-height:1;font-family:'DM Sans',sans-serif;}
+  .theme-btn.active{background:var(--teal-glow);color:var(--teal-lt);}
+
+  .content{padding:28px 32px;max-width:860px;}
+
+  /* Vakalatnama document preview */
+  .doc-preview{background:#f8f5ee;border-radius:14px;padding:32px 36px;margin-bottom:22px;color:#1a1a1a;animation:fadeUp 0.4s ease both;position:relative;}
+  .doc-preview::before{content:'VAKALATNAMA';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:64px;font-weight:900;color:rgba(0,137,123,0.06);pointer-events:none;white-space:nowrap;font-family:'Cinzel',serif;}
+  .doc-header{text-align:center;border-bottom:2px solid #333;padding-bottom:16px;margin-bottom:20px;}
+  .doc-title{font-family:'Cinzel',serif;font-size:20px;font-weight:900;color:#1a1a1a;letter-spacing:4px;margin-bottom:4px;}
+  .doc-subtitle{font-size:11px;color:#666;letter-spacing:2px;text-transform:uppercase;}
+  .doc-body{font-size:13px;color:#333;line-height:2;}
+  .doc-body strong{color:#1a1a1a;}
+  .doc-section{margin-bottom:16px;}
+  .doc-section-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#666;margin-bottom:6px;}
+  .doc-powers{background:#f0f0e8;border-left:3px solid #00897b;padding:10px 14px;font-size:12px;color:#333;line-height:1.8;border-radius:0 6px 6px 0;}
+  .doc-sig-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;padding-top:16px;border-top:1px solid #ddd;}
+  .doc-sig-box{text-align:center;}
+  .doc-sig-line{border-bottom:1px solid #333;margin-bottom:6px;height:32px;}
+  .doc-sig-label{font-size:11px;color:#666;}
+  .doc-sig-value{font-family:'Cinzel',serif;font-size:14px;color:#00897b;padding:4px 0;}
+  .doc-sig-date{font-size:10px;color:#999;margin-top:3px;}
+  .doc-sig-value.pending{color:#b45309;font-style:italic;font-size:11px;font-family:'DM Sans',sans-serif;}
+  .doc-status-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:8px 14px;border-radius:8px;background:#f0f0e8;border:1px solid #ddd;}
+  .doc-status-dot{width:9px;height:9px;border-radius:50%;}
+  .doc-status-text{font-size:11px;color:#555;font-weight:600;}
+  .sign-card{background:var(--card);border:1px solid rgba(0,137,123,0.25);border-radius:14px;overflow:hidden;animation:fadeUp .4s .12s ease both;margin-bottom:18px;}
+  .sign-card-head{padding:14px 22px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;background:rgba(0,137,123,0.06);}
+  .sign-card-ico{width:34px;height:34px;border-radius:9px;background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .sign-card-title{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--teal-lt);}
+  .sign-card-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .sign-card-body{padding:20px 22px;}
+  .awaiting-client{display:flex;gap:10px;padding:12px 16px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.22);font-size:12px;color:rgba(253,224,71,0.85);line-height:1.6;margin-bottom:14px;}
+  .awaiting-lawyer{display:flex;gap:10px;padding:12px 16px;border-radius:10px;background:rgba(0,137,123,0.08);border:1px solid rgba(0,137,123,0.25);font-size:12px;color:var(--teal-lt);line-height:1.6;margin-bottom:14px;}
+  .fully-signed{display:flex;gap:10px;padding:12px 16px;border-radius:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.22);font-size:12px;color:#86efac;line-height:1.6;}
+  .btn-lawyer-sign{padding:11px 26px;border-radius:9px;border:none;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;background:var(--teal);color:#fff;cursor:pointer;transition:all 0.18s;box-shadow:0 4px 14px rgba(0,137,123,0.22);}
+  .btn-lawyer-sign:hover{filter:brightness(1.1);transform:translateY(-1px);}
+
+  /* Edit form */
+  .form-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;animation:fadeUp 0.4s 0.08s ease both;}
+  .form-card-head{padding:16px 22px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;}
+  .form-card-icon{width:34px;height:34px;border-radius:9px;background:rgba(139,92,246,0.15);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .form-card-title{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);}
+  .form-card-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .form-card-body{padding:22px;}
+
+  .sec-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding-bottom:10px;border-bottom:1px solid var(--border2);margin:0 0 16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+  .field input,.field textarea{width:100%;padding:11px 13px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:9px;font-size:13px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;transition:all 0.18s;}
+  .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.15);}
+  .field input:focus,.field textarea:focus{border-color:var(--purple);background:rgba(139,92,246,0.04);box-shadow:0 0 0 3px rgba(139,92,246,0.08);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .form-actions{display:flex;gap:10px;padding:16px 22px;border-top:1px solid var(--border2);background:rgba(0,0,0,0.12);}
+  .btn-submit{padding:11px 26px;border-radius:9px;border:none;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;background:rgba(139,92,246,0.8);color:#fff;cursor:pointer;transition:all 0.18s;box-shadow:0 4px 14px rgba(139,92,246,0.2);}
+  .btn-submit:hover{filter:brightness(1.1);}
+  .btn-cancel{padding:11px 20px;border-radius:9px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;background:none;color:var(--muted);border:1.5px solid var(--border2);cursor:pointer;transition:all 0.18s;text-decoration:none;display:flex;align-items:center;}
+  .btn-cancel:hover{border-color:var(--teal);color:var(--teal-lt);}
+  .info-banner{display:flex;gap:10px;padding:12px 16px;border-radius:10px;margin-bottom:18px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.18);font-size:12px;color:rgba(196,181,253,0.85);line-height:1.6;}
+
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none;}
+  .hamburger span{display:block;width:18px;height:2px;background:var(--muted);border-radius:2px;}
+  @media(max-width:768px){.main{margin-left:0;}.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.hamburger{display:flex;}.content{padding:18px 14px;}.grid2{grid-template-columns:1fr;}.doc-sig-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/_lawyer_sidebar.html' with active_page='cases' %}
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><span></span><span></span><span></span></button>
+      <a href="{% url 'lawyer_case_detail' case.pk %}" class="back-btn">← Back to Case</a>
+      <span class="topbar-title">Vakalatnama — {{ case.case_title }}</span>
+    </div>
+    <div class="topbar-right">
+      <div class="theme-toggle">
+        <button class="theme-btn" id="lDark"  onclick="lawyerSetTheme('dark')"  title="Dark">🌙</button>
+        <button class="theme-btn" id="lLight" onclick="lawyerSetTheme('light')" title="Light">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="doc-preview">
+      <div class="doc-header">
+        <div class="doc-title">VAKALATNAMA</div>
+        <div class="doc-subtitle">Authorization to Appear and Act in Court</div>
+      </div>
+      <div class="doc-body">
+        <div class="doc-section">
+          I, <strong>{{ vaka.client_name|default:"[Client Name]" }}</strong>,
+          residing at <strong>{{ vaka.client_address|default:"[Client Address]" }}</strong>,
+          hereby appoint and authorize <strong>Adv. {{ vaka.lawyer_name|default:"[Lawyer Name]" }}</strong>
+          as my advocate to appear, plead and act on my behalf before the
+          <strong>{{ vaka.court_name|default:"[Court Name]" }}</strong>
+          in connection with the case <strong>{{ case.case_title }}</strong>
+          {% if case.case_number %}(Case No: {{ case.case_number }}){% endif %}.
+        </div>
+        <div class="doc-section">
+          <div class="doc-section-title">Powers Granted</div>
+          <div class="doc-powers">{{ vaka.powers_granted }}</div>
+        </div>
+        <div class="doc-sig-row">
+          <div class="doc-sig-box">
+            <div class="doc-sig-line">
+              {% if vaka.is_acknowledged %}
+                <div class="doc-sig-value">{{ vaka.client_signature }}</div>
+              {% endif %}
+            </div>
+            <div class="doc-sig-label">Client Signature</div>
+            {% if vaka.signed_date %}<div class="doc-sig-label">{{ vaka.signed_date|date:"d M Y" }}</div>{% endif %}
+          </div>
+          <div class="doc-sig-box">
+            <div class="doc-sig-line">
+              {% if vaka.is_lawyer_signed %}
+                <div class="doc-sig-value">{{ vaka.lawyer_signature }}</div>
+              {% else %}
+                <div class="doc-sig-value pending">Awaiting signature</div>
+              {% endif %}
+            </div>
+            <div class="doc-sig-label">Advocate Signature</div>
+            {% if vaka.lawyer_signed_date %}<div class="doc-sig-date">{{ vaka.lawyer_signed_date|date:"d M Y" }}</div>{% endif %}
+          </div>
+        </div>
+
+        {# ── DOCUMENT STATUS ── #}
+        <div class="doc-status-row">
+          {% if vaka.is_lawyer_signed and vaka.is_acknowledged %}
+            <div class="doc-status-dot" style="background:#22c55e;"></div>
+            <span class="doc-status-text">✅ Fully Signed — Legally Valid</span>
+          {% elif vaka.is_acknowledged and not vaka.is_lawyer_signed %}
+            <div class="doc-status-dot" style="background:#d97706;animation:pulse 2s infinite;"></div>
+            <span class="doc-status-text">⏳ Client Signed — Awaiting Advocate Countersignature</span>
+          {% elif not vaka.is_acknowledged %}
+            <div class="doc-status-dot" style="background:#b45309;animation:pulse 2s infinite;"></div>
+            <span class="doc-status-text">📨 Sent to Client — Awaiting Client Signature</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ── LAWYER SIGN SECTION (shows only after client has signed) ── #}
+    {% if vaka.is_acknowledged and not vaka.is_lawyer_signed %}
+    <div class="sign-card">
+      <div class="sign-card-head">
+        <div class="sign-card-ico">✍️</div>
+        <div>
+          <div class="sign-card-title">Countersign Vakalatnama</div>
+          <div class="sign-card-sub">Client has signed — your countersignature completes this document</div>
+        </div>
+      </div>
+      <div class="sign-card-body">
+        <div class="awaiting-lawyer">
+          ✅ {{ vaka.client_name }} signed on {{ vaka.signed_date|date:"d M Y" }}. Please countersign below to make this Vakalatnama legally valid.
+        </div>
+        <form method="POST" action="{% url 'lawyer_sign_vakalatnama' case.pk %}">
+          {% csrf_token %}
+          <div class="field">
+            <label>Your Signature (type your full name as signature) *</label>
+            <input type="text" name="lawyer_signature" placeholder="e.g. Adv. {{ case.lawyer.full_name }}" required
+              style="background:rgba(0,137,123,0.06);border-color:rgba(0,137,123,0.30);">
+          </div>
+          <button type="submit" class="btn-lawyer-sign">✍️ Countersign Vakalatnama</button>
+        </form>
+      </div>
+    </div>
+    {% elif vaka.is_lawyer_signed %}
+    <div class="sign-card" style="border-color:rgba(34,197,94,0.25);">
+      <div class="sign-card-head" style="background:rgba(34,197,94,0.06);">
+        <div class="sign-card-ico" style="background:rgba(34,197,94,0.12);">✅</div>
+        <div>
+          <div class="sign-card-title" style="color:#86efac;">Vakalatnama Fully Executed</div>
+          <div class="sign-card-sub">Both parties have signed — this document is legally valid</div>
+        </div>
+      </div>
+      <div class="sign-card-body">
+        <div class="fully-signed">
+          ✅ Client signed on {{ vaka.signed_date|date:"d M Y" }} &nbsp;·&nbsp; You countersigned on {{ vaka.lawyer_signed_date|date:"d M Y" }}. This Vakalatnama is now complete and can be presented in court.
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-card">
+        <div class="form-card-head">
+          <div class="form-card-icon">📄</div>
+          <div>
+            <div class="form-card-title">Edit Vakalatnama Details</div>
+            <div class="form-card-sub">Changes will reflect in the document preview above</div>
+          </div>
+        </div>
+        <div class="form-card-body">
+          <div class="info-banner">ℹ️ Once you save this vakalatnama, the client will see it in their case dashboard and can digitally acknowledge it.</div>
+
+          <div class="sec-label">Parties</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Client Full Name *</label>
+              <input type="text" name="client_name" value="{{ vaka.client_name }}" required>
+            </div>
+            <div class="field">
+              <label>Lawyer Name *</label>
+              <input type="text" name="lawyer_name" value="{{ vaka.lawyer_name }}" readonly style="opacity:0.6;">
+            </div>
+          </div>
+          <div class="field">
+            <label>Client Address *</label>
+            <textarea name="client_address" readonly style="opacity:0.6;cursor:not-allowed;">{{ vaka.client_address }}</textarea>          </div>
+
+          <div class="sec-label" style="margin-top:18px;">Court Details</div>
+          <div class="field">
+            <label>Court Name *</label>
+            <input type="text" name="court_name" value="{{ vaka.court_name }}" placeholder="e.g. Kerala High Court, Ernakulam" required>
+          </div>
+
+          <div class="sec-label" style="margin-top:18px;">Powers Granted</div>
+          <div class="field">
+            <label>Powers</label>
+            <textarea name="powers_granted" style="min-height:100px;">{{ vaka.powers_granted }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">💾 Save Vakalatnama</button>
+          <a href="{% url 'lawyer_case_detail' case.pk %}" class="btn-cancel">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function lawyerSetTheme(t){document.body.classList.toggle('light-mode',t==='light');localStorage.setItem('lawyer_theme',t);document.getElementById('lDark').classList.toggle('active',t==='dark');document.getElementById('lLight').classList.toggle('active',t==='light');}
+  document.addEventListener('click',function(e){const s=document.getElementById('sidebar');if(s&&s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open');});
+  document.addEventListener('DOMContentLoaded',function(){lawyerSetTheme(localStorage.getItem('lawyer_theme')||'dark');});
+</script>
+</body>
+</html>

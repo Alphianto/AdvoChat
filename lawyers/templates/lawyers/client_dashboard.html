@@ -1,0 +1,327 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:#5B6CF7; --blue2:#4a5ce5; --blue-lt:#8b96fa;
+    --blue-glow:rgba(91,108,247,0.20); --blue-dim:rgba(91,108,247,0.10);
+    --blue-border:rgba(91,108,247,0.35);
+    --dark:#0e0f1e; --card:#161728; --card2:#1c1e38;
+    --border:rgba(91,108,247,0.28); --border2:rgba(255,255,255,0.08);
+    --text:#eceeff; --muted:rgba(220,225,255,0.55); --muted2:rgba(220,225,255,0.30);
+    --green:#4ade80; --green-bg:rgba(74,222,128,0.12); --green-border:rgba(74,222,128,0.25);
+    --amber:#fbbf24; --amber-bg:rgba(251,191,36,0.12); --amber-border:rgba(251,191,36,0.25);
+    --red:#f87171; --red-bg:rgba(248,113,113,0.12); --red-border:rgba(248,113,113,0.25);
+    --cn-h:60px; --cn-slim:64px; --cn-wide:240px;
+    --sc-blue-bg:linear-gradient(135deg,#1a1d40,#1e2255);
+    --sc-blue-bdr:rgba(91,108,247,0.40); --sc-blue-val:#c7ccff; --sc-blue-ico:rgba(91,108,247,0.20);
+    --sc-green-bg:linear-gradient(135deg,#0f2218,#122b20);
+    --sc-green-bdr:rgba(74,222,128,0.35); --sc-green-val:#a7f3c8; --sc-green-ico:rgba(74,222,128,0.15);
+    --sc-amber-bg:linear-gradient(135deg,#221a0a,#2a200c);
+    --sc-amber-bdr:rgba(251,191,36,0.35); --sc-amber-val:#fde68a; --sc-amber-ico:rgba(251,191,36,0.15);
+    --ai-card-bg:linear-gradient(135deg,#131428,#1a1b38);
+    --wb-bg:linear-gradient(135deg,#1a1d3e 0%,#1e2050 50%,#161d40 100%);
+    --wb-radial:rgba(91,108,247,0.18); --wb-sub:rgba(220,225,255,0.65);
+    --wb-btn-bg:rgba(91,108,247,0.80); --wb-btn-bdr:rgba(255,255,255,0.20);
+    --ai-btn-fill:#0e0f1e;
+  }
+  body.light-mode {
+    --dark:#eef0ff; --card:#ffffff; --card2:#f0f2ff;
+    --border:rgba(91,108,247,0.20); --border2:rgba(0,0,0,0.07);
+    --text:#0e0f1e; --muted:rgba(14,15,30,0.55); --muted2:rgba(14,15,30,0.32);
+    --blue-glow:rgba(91,108,247,0.10); --blue-dim:rgba(91,108,247,0.07);
+    --blue-border:rgba(91,108,247,0.22);
+    --green:#166534; --green-bg:rgba(22,163,74,0.10); --green-border:rgba(22,163,74,0.22);
+    --amber:#92400e; --amber-bg:rgba(180,83,9,0.10); --amber-border:rgba(180,83,9,0.22);
+    --red:#991b1b; --red-bg:rgba(220,38,38,0.10); --red-border:rgba(220,38,38,0.22);
+    --sc-blue-bg:linear-gradient(135deg,#eef0ff,#e3e7ff);
+    --sc-blue-bdr:rgba(91,108,247,0.30); --sc-blue-val:#3b4fd4; --sc-blue-ico:rgba(91,108,247,0.14);
+    --sc-green-bg:linear-gradient(135deg,#f0fff6,#e2faec);
+    --sc-green-bdr:rgba(22,163,74,0.28); --sc-green-val:#166534; --sc-green-ico:rgba(22,163,74,0.14);
+    --sc-amber-bg:linear-gradient(135deg,#fffbeb,#fef3c7);
+    --sc-amber-bdr:rgba(180,83,9,0.28); --sc-amber-val:#92400e; --sc-amber-ico:rgba(180,83,9,0.14);
+    --ai-card-bg:linear-gradient(135deg,#eef0ff,#e8ebff);
+    --wb-bg:linear-gradient(135deg,#4a5cf7 0%,#6272f8 50%,#3a4de5 100%);
+    --wb-radial:rgba(255,255,255,0.12); --wb-sub:rgba(255,255,255,0.82);
+    --wb-btn-bg:rgba(255,255,255,0.22); --wb-btn-bdr:rgba(255,255,255,0.40);
+    --ai-btn-fill:rgba(168, 186, 252, 0);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;}
+  #cnMain{margin-top:var(--cn-h);margin-left:var(--cn-slim);transition:margin-left 0.3s cubic-bezier(0.4,0,0.2,1);min-height:calc(100vh - var(--cn-h));padding:26px 30px;}
+  #cnMain.sidebar-open{margin-left:var(--cn-wide);}
+  .dmsg{padding:10px 14px;border-radius:9px;font-size:12px;margin-bottom:8px;display:flex;align-items:center;gap:7px;border:1px solid transparent;}
+  .dmsg.success{background:var(--green-bg);border-color:var(--green-border);color:var(--green);}
+  .dmsg.error{background:var(--red-bg);border-color:var(--red-border);color:var(--red);}
+ 
+  .welcome-banner{background:var(--wb-bg);border:1px solid var(--blue-border);border-radius:18px;padding:26px 32px;margin-bottom:22px;position:relative;display:flex;align-items:center;gap:22px;overflow:hidden;animation:fadeUp 0.4s ease both;}
+  .welcome-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,var(--wb-radial) 0%,transparent 65%);pointer-events:none;}
+  .welcome-banner::after{content:'⚖️';position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:72px;opacity:0.07;pointer-events:none;}
+  .wb-avatar{width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,0.40);background:rgba(255,255,255,0.15);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;font-family:'Cinzel',serif;position:relative;z-index:1;}
+  .wb-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+  .wb-info{position:relative;z-index:1;}
+  .wb-greeting{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .wb-greeting span{color:rgba(210,220,255,0.95);}
+  .wb-sub{font-size:13px;color:var(--wb-sub);line-height:1.5;}
+  .wb-actions{margin-left:auto;flex-shrink:0;position:relative;z-index:1;}
+  .wb-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:22px;font-size:13px;font-weight:600;text-decoration:none;background:var(--wb-btn-bg);color:#fff;border:1px solid var(--wb-btn-bdr);backdrop-filter:blur(4px);transition:all 0.18s;}
+  .wb-btn:hover{filter:brightness(1.15);transform:translateY(-1px);}
+ 
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+  .stat-card{border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;transition:transform 0.2s,box-shadow 0.2s;animation:fadeUp 0.5s ease both;position:relative;overflow:hidden;}
+  .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.15);}
+  .stat-card::after{content:'';position:absolute;bottom:-22px;right:-22px;width:88px;height:88px;border-radius:50%;opacity:0.12;}
+  .sc-blue{background:var(--sc-blue-bg);border:1px solid var(--sc-blue-bdr);}
+  .sc-blue::after{background:var(--blue);}
+  .sc-blue .stat-icon{background:var(--sc-blue-ico);color:var(--blue-lt);}
+  .sc-blue .stat-value{color:var(--sc-blue-val);}
+  .sc-green{background:var(--sc-green-bg);border:1px solid var(--sc-green-bdr);}
+  .sc-green::after{background:var(--green);}
+  .sc-green .stat-icon{background:var(--sc-green-ico);color:var(--green);}
+  .sc-green .stat-value{color:var(--sc-green-val);}
+  .sc-amber{background:var(--sc-amber-bg);border:1px solid var(--sc-amber-bdr);}
+  .sc-amber::after{background:var(--amber);}
+  .sc-amber .stat-icon{background:var(--sc-amber-ico);color:var(--amber);}
+  .sc-amber .stat-value{color:var(--sc-amber-val);}
+  .stat-head{display:flex;align-items:center;justify-content:space-between;}
+  .stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);}
+  .stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .stat-value{font-family:'Cinzel',serif;font-size:38px;font-weight:700;line-height:1;}
+  .stat-meta{font-size:11px;color:var(--muted2);}
+ 
+  .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  .panel{background:var(--card);border:1px solid var(--border2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border2);}
+  .panel-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .panel-action{font-size:12px;color:var(--blue-lt);text-decoration:none;font-weight:600;}
+  .panel-action:hover{color:var(--text);}
+  .list-item{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border2);transition:background 0.15s;text-decoration:none;color:inherit;}
+  .list-item:last-child{border-bottom:none;}
+  .list-item:hover{background:var(--blue-dim);}
+  .li-icon{width:36px;height:36px;border-radius:9px;background:var(--blue-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:700;color:var(--blue-lt);font-family:'Cinzel',serif;overflow:hidden;}
+  .li-icon img{width:100%;height:100%;object-fit:cover;display:block;}
+  .li-info{flex:1;min-width:0;}
+  .li-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .li-meta{font-size:11px;color:var(--muted);}
+  .li-next{font-size:10px;color:var(--amber);font-weight:600;margin-top:2px;}
+  .pill{font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0;}
+  .p-accepted,.p-active{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+  .p-pending{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+  .p-rejected,.p-closed{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+  .p-adjourned{background:rgba(100,116,139,0.12);color:#94a3b8;border:1px solid rgba(100,116,139,0.2);}
+  .p-completed{background:var(--blue-dim);color:var(--blue-lt);border:1px solid var(--blue-border);}
+ 
+  .ai-card{background:var(--ai-card-bg);border:1px solid var(--blue-border);border-radius:16px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;}
+  .ai-orb{width:58px;height:58px;border-radius:50%;background:var(--blue-glow);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;}
+  .ai-orb::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(91,108,247,0.30);animation:ping 2.5s infinite;}
+  @keyframes ping{0%{transform:scale(1);opacity:0.6;}100%{transform:scale(1.45);opacity:0;}}
+  .ai-title{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--text);}
+  .ai-sub{font-size:12px;color:var(--muted);max-width:200px;line-height:1.6;}
+ 
+  .ai-btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 26px;border-radius:30px;font-size:13px;font-weight:700;letter-spacing:0.4px;text-decoration:none;color:#fff;background:var(--ai-btn-fill);color: #fff !important; border:1.5px solid transparent;background-clip:padding-box;transition:transform 0.2s,box-shadow 0.3s;overflow:hidden;z-index:0;}
+  .ai-btn::before{content:'';position:absolute;inset:-2px;border-radius:32px;background:linear-gradient(120deg,#f97316,#5B6CF7,#a855f7,#5B6CF7,#f97316);background-size:300% 300%;animation:borderSpin 3s linear infinite;z-index:-2;}
+  .ai-btn::after{content:'';position:absolute;inset:1.5px;border-radius:28px;background:var(--ai-btn-fill);z-index:-1;}
+  .ai-btn .shine{position:absolute;inset:0;border-radius:30px;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.10) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 2.5s ease infinite;pointer-events:none;}
+  .ai-btn:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(91,108,247,0.5),0 0 44px rgba(249,115,22,0.2);}
+  @keyframes borderSpin{0%{background-position:0% 50%;}100%{background-position:300% 50%;}}
+  @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+ 
+  .chat-guide{background:var(--card2);border:1px dashed var(--blue-border);border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;}
+  .chat-guide-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;}
+  .chat-guide-text{font-size:12px;color:var(--muted);line-height:1.6;}
+  .chat-guide-text strong{color:var(--blue-lt);}
+  .empty{padding:30px 20px;text-align:center;}
+  .empty-icon{font-size:30px;opacity:0.25;margin-bottom:8px;}
+  .empty-text{font-size:13px;color:var(--muted);}
+  .empty-text a{color:var(--blue-lt);}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .sec-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+  .rec-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:all 0.18s;}
+  .rec-card:hover{border-color:var(--blue-border);transform:translateY(-2px);background:var(--card2);}
+  .rec-card-top{display:flex;align-items:center;gap:12px;}
+  .rec-av{width:42px;height:42px;border-radius:50%;border:2px solid var(--blue);background:var(--blue-glow);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .rec-av img{width:100%;height:100%;object-fit:cover;display:block;}
+  .rec-name{font-size:13px;font-weight:700;color:var(--text);}
+  .rec-spec{font-size:11px;color:var(--blue-lt);}
+  .rec-meta{display:flex;justify-content:space-between;border-top:1px solid var(--border2);padding-top:10px;}
+  .rec-fee{font-size:11px;color:var(--muted);}
+  .rec-fee b{color:var(--text);font-weight:600;}
+  .rec-rating{font-size:11px;color:var(--amber);font-weight:600;}
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @media(max-width:1100px){.main-grid{grid-template-columns:1fr;}}
+  @media(max-width:768px){#cnMain{padding:18px 14px;margin-left:0!important;}.stats-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/client_nav.html' with active_page='dashboard' %}
+
+<div id="cnMain">
+
+  {% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+    <div class="dmsg {{ message.tags }}">{% if message.tags == 'success' %}✅{% else %}❌{% endif %} {{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Welcome banner -->
+  <div class="welcome-banner">
+    <div class="wb-avatar">
+      {% if request.user.profile_photo %}<img src="{{ request.user.profile_photo.url }}" alt="">{% else %}{{ request.user.username|first|upper }}{% endif %}
+    </div>
+    <div class="wb-info">
+      <div class="wb-greeting">Welcome back, <span>{{ request.user.first_name|default:request.user.username }} 👋</span></div>
+      <div class="wb-sub">Manage your cases, track appointments, and get instant legal help with AdvoChat AI.</div>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-grid">
+    <div class="stat-card sc-blue">
+      <div class="stat-head">
+        <div class="stat-label">Appointments</div>
+        <div class="stat-icon">📅</div>
+      </div>
+      <div class="stat-value">{{ appointments.count }}</div>
+      <div class="stat-meta">{% if appointments %}Next: {{ appointments.first.visiting_date|date:"M j" }}{% else %}None booked yet{% endif %}</div>
+    </div>
+    <div class="stat-card sc-green">
+      <div class="stat-head">
+        <div class="stat-label">Active Cases</div>
+        <div class="stat-icon">⚖️</div>
+      </div>
+      <div class="stat-value">{{ cases.count }}</div>
+      <div class="stat-meta">Pending resolution</div>
+    </div>
+    <div class="stat-card sc-amber" {% if notif_count %}style="border-color:rgba(248,113,113,0.45);"{% endif %}>
+  <div class="stat-head">
+    <div class="stat-label">Notifications</div>
+    <div class="stat-icon">🔔</div>
+      </div>
+       <div class="stat-value">{{ notif_count|default:"0" }}</div>
+       <div class="stat-meta">{% if notif_count %}Unread from your lawyers{% else %}All caught up ✓{% endif %}</div>
+  </div></div>
+
+  <!-- Main 2-col grid -->
+  <div class="main-grid">
+
+    <!-- LEFT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- AI buddy -->
+      <div class="ai-card">
+        <div class="ai-orb"><img src="{% static '4.png' %}" alt="AdvoChat" class="cn-brand-img"></div>
+        <div class="ai-title">AdvoChat AI Assistant</div>
+        <div class="ai-sub">Ask about FIRs, Consumer Rights, Bail, Divorce, Property — available 24/7.</div>
+        <a href="{% url 'chat_page' %}" class="ai-btn">Start Chatting →</a>
+      </div>
+
+      <!-- My Appointments -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">📅 My Appointments</div>
+          <a href="{% url 'client_appointments' %}" class="panel-action">View all →</a>
+        </div>
+        {% if appointments %}
+          {% for appt in appointments|slice:":4" %}
+          <a href="{% url 'lawyer_profile_public' appt.lawyer.pk %}" class="list-item">
+            <div class="li-icon">
+              {% if appt.lawyer.profile_photo %}<img src="{{ appt.lawyer.profile_photo.url }}" alt="">{% else %}{{ appt.lawyer.first_name|first|upper }}{% endif %}
+            </div>
+            <div class="li-info">
+              <div class="li-title">Adv. {{ appt.lawyer.full_name }}</div>
+              <div class="li-meta">{{ appt.lawyer.get_specialization_display }} · {{ appt.visiting_date|date:"M j, Y" }}</div>
+            </div>
+            <span class="pill p-{{ appt.status }}">{{ appt.status }}</span>
+          </a>
+          {% endfor %}
+        {% else %}
+          <div class="empty">
+            <div class="empty-icon">📅</div>
+            <div class="empty-text">No appointments yet. <a href="{% url 'lawyer_list' %}">Book one →</a></div>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- My Cases -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">⚖️ My Cases</div>
+        </div>
+        {% if cases %}
+          {% for case in cases %}
+          <a href="{% url 'client_case_detail' case.pk %}" class="list-item">
+            <div class="li-icon">⚖️</div>
+            <div class="li-info">
+              <div class="li-title">{{ case.case_title }}</div>
+              <div class="li-meta">Adv. {{ case.lawyer.full_name }} · {{ case.get_case_type_display }}</div>
+              {% if case.next_hearing_date %}<div class="li-next">📋 Next hearing: {{ case.next_hearing_date|date:"M j, Y" }}</div>{% endif %}
+            </div>
+            <span class="pill p-{{ case.status }}">{{ case.get_status_display }}</span>
+          </a>
+          {% endfor %}
+        {% else %}
+          <div class="empty">
+            <div class="empty-icon">⚖️</div>
+            <div class="empty-text">No active cases yet.</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Chat guide -->
+      <div style="background:var(--card2);border:1px dashed var(--blue-border);border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;">
+        <div style="font-size:24px;flex-shrink:0;">💬</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">Want to chat with your lawyer?</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">Open any case from <strong style="color:var(--blue-lt);">My Cases</strong> above and tap the <strong style="color:var(--blue-lt);">💬 Chat</strong> button to start a secure conversation with your lawyer.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Featured Lawyers -->
+  {% if recommended %}
+  <div>
+    <div class="sec-head">
+      <div class="sec-title">✨ Featured Lawyers</div>
+      <a href="{% url 'lawyer_list' %}" class="panel-action">Explore All →</a>
+    </div>
+    <div class="rec-grid">
+      {% for lawyer in recommended %}
+      <a href="{% url 'lawyer_profile_public' lawyer.pk %}" class="rec-card">
+        <div class="rec-card-top">
+          <div class="rec-av">{% if lawyer.profile_photo %}<img src="{{ lawyer.profile_photo.url }}" alt="">{% else %}{{ lawyer.first_name|first|upper }}{% endif %}</div>
+          <div>
+            <div class="rec-name">Adv. {{ lawyer.full_name }}</div>
+            <div class="rec-spec">{{ lawyer.get_specialization_display }}</div>
+          </div>
+        </div>
+        <div class="rec-meta">
+          <div class="rec-data">Fee: <b>₹{{ lawyer.consultation_fee }}</b></div>
+          <div class="rec-rating">★ {{ lawyer.rating|floatformat:1 }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

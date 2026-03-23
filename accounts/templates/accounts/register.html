@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:   #4A5CF7;
+    --blue2:  #3444d4;
+    --darker: #0a0a14;
+    --dark:   #0f0f1e;
+    --card:   #13131f;
+    --border: rgba(255,255,255,0.08);
+    --muted:  rgba(255,255,255,0.45);
+    --white:  #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--darker); color: var(--white);
+    min-height: 100vh;
+  }
+
+  .page {
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh;
+  }
+
+  /* ── LEFT ── */
+  .left {
+    position: sticky; top: 0; height: 100vh;
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    justify-content: center; padding: 60px 64px;
+    overflow: hidden;
+  }
+
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.1; pointer-events: none;
+    animation: blobFloat 8s ease-in-out infinite;
+  }
+  .blob1 { width: 380px; height: 380px; background: var(--blue); top: -80px; left: -80px; }
+  .blob2 { width: 280px; height: 280px; background: #00897b; bottom: -60px; right: 0; animation-delay: 4s; }
+
+  @keyframes blobFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50%      { transform: translate(15px,-15px) scale(1.04); }
+  }
+
+  .left::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(74,92,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,92,247,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  .left-content { position: relative; z-index: 1; }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; margin-bottom: 56px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .brand-logo { width: 48px; height: 56px; }
+  .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .brand-name { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700; color: var(--white); }
+
+  .left-tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 16px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+  .left-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 3vw, 44px); font-weight: 900; line-height: 1.1;
+    margin-bottom: 18px; animation: fadeUp 0.5s 0.2s ease both;
+  }
+  .left-title span {
+    background: linear-gradient(130deg, var(--blue), #a5b4fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .left-desc {
+    font-size: 15px; color: var(--muted); line-height: 1.75;
+    max-width: 340px; margin-bottom: 44px;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  /* steps */
+  .steps { display: flex; flex-direction: column; gap: 16px; animation: fadeUp 0.5s 0.4s ease both; }
+  .step {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(74,92,247,0.15); border: 1px solid rgba(74,92,247,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--blue); margin-top: 1px;
+  }
+  .step-text { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+  .step-text strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+
+  /* ── RIGHT ── */
+  .right {
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    padding: 52px 60px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+
+  .form-wrap { width: 100%; max-width: 400px; margin: 0 auto; animation: fadeUp 0.6s 0.1s ease both; }
+
+  .form-header { margin-bottom: 32px; }
+  .form-title { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .form-sub { font-size: 14px; color: var(--muted); }
+  .form-sub a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .form-sub a:hover { text-decoration: underline; }
+
+  /* section label */
+  .sec-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+    margin: 20px 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* fields */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.55); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .field-wrap { position: relative; }
+  .field input, .field select {
+    width: 100%; padding: 12px 42px 12px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px;
+    color: var(--white); font-family: 'DM Sans', sans-serif;
+    outline: none; transition: all 0.2s;
+    appearance: none;
+  }
+  .field input::placeholder { color: rgba(255,255,255,0.2); }
+  .field input:focus, .field select:focus {
+    border-color: var(--blue);
+    background: rgba(74,92,247,0.06);
+    box-shadow: 0 0 0 3px rgba(74,92,247,0.1);
+  }
+  .field-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.35; pointer-events: none; }
+  .field-icon.clickable { pointer-events: all; cursor: pointer; opacity: 0.45; transition: opacity 0.2s; }
+  .field-icon.clickable:hover { opacity: 1; }
+
+  /* two-col grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* errors */
+  .field-error { font-size: 11px; color: #f87171; margin-top: 4px; }
+  .alert-error {
+    padding: 11px 14px; border-radius: 9px; font-size: 13px;
+    margin-bottom: 18px; background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25); color: #fca5a5;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  /* password strength */
+  .pw-strength { margin-top: 6px; }
+  .pw-bar {
+    height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px;
+  }
+  .pw-fill { height: 100%; border-radius: 2px; transition: all 0.3s; width: 0%; }
+  .pw-text { font-size: 11px; color: var(--muted); }
+
+  /* terms */
+  .terms {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--muted); margin: 18px 0;
+  }
+  .terms input[type="checkbox"] { margin-top: 2px; accent-color: var(--blue); flex-shrink: 0; }
+  .terms a { color: var(--blue); text-decoration: none; }
+
+  /* submit */
+  .btn-submit {
+    width: 100%; padding: 14px; border-radius: 10px; border: none;
+    font-size: 15px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.25s;
+    background: var(--blue); color: #fff;
+    box-shadow: 0 8px 24px rgba(74,92,247,0.3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+  .login-link { text-align: center; margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .login-link a { color: var(--blue); text-decoration: none; font-weight: 600; }
+
+  /* lawyer link */
+  .lawyer-cta {
+    margin-top: 20px; padding: 14px 16px; border-radius: 10px;
+    background: rgba(0,137,123,0.08); border: 1px solid rgba(0,137,123,0.2);
+    text-align: center;
+  }
+  .lawyer-cta p { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .lawyer-cta a {
+    font-size: 13px; font-weight: 700; color: #4db6ac; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .lawyer-cta a:hover { color: #80cbc4; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; }
+    .left { position: relative; height: auto; padding: 36px 28px 28px; }
+    .left-desc, .steps { display: none; }
+    .brand { margin-bottom: 20px; }
+    .right { padding: 32px 24px; border-left: none; border-top: 1px solid var(--border); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .left { padding: 24px 18px 20px; }
+    .right { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <div class="left-content">
+      <a href="/" class="brand">
+        <div class="brand-logo"><img src="{% static '4.png' %}" alt="AdvoChat"></div>
+        <span class="brand-name">AdvoChat</span>
+      </a>
+
+      <div class="left-tag">Join For Free</div>
+      <h1 class="left-title">Get Legal Help<br><span>In Minutes</span></h1>
+      <p class="left-desc">Create your free account and access India's most intelligent AI legal assistant — available 24/7, completely free.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>Create your account</strong> — takes less than 2 minutes</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>Ask the AI</strong> — describe your legal issue in plain language</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>Get guidance</strong> — understand your rights and options instantly</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text"><strong>Connect to lawyer</strong> — book a verified advocate if needed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-wrap">
+
+      <div class="form-header">
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-sub">Already registered? <a href="{% url 'login' %}">Sign in here</a></p>
+      </div>
+
+      {% if form.errors %}
+        <div class="alert-error">
+          ⚠️ Please fix the errors below and try again.
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <div class="sec-label">Personal Info</div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>First Name</label>
+            <div class="field-wrap">
+              <input type="text" name="first_name" placeholder="Antony" value="{{ form.first_name.value|default:'' }}">
+              <span class="field-icon">✏️</span>
+            </div>
+            {% if form.first_name.errors %}<div class="field-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label>Last Name</label>
+            <div class="field-wrap">
+              <input type="text" name="last_name" placeholder="Alphin" value="{{ form.last_name.value|default:'' }}">
+              <span class="field-icon">✏️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Username</label>
+          <div class="field-wrap">
+            <input type="text" name="username" placeholder="antony_alphin" value="{{ form.username.value|default:'' }}" required>
+            <span class="field-icon">👤</span>
+          </div>
+          {% if form.username.errors %}<div class="field-error">{{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label>Email Address</label>
+          <div class="field-wrap">
+            <input type="email" name="email" placeholder="antony@example.com" value="{{ form.email.value|default:'' }}">
+            <span class="field-icon">✉️</span>
+          </div>
+          {% if form.email.errors %}<div class="field-error">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="field-wrap">
+            <input type="tel" name="phone" placeholder="+91 98765 43210" value="{{ form.phone.value|default:'' }}">
+            <span class="field-icon">📱</span>
+          </div>
+        </div>
+
+        <div class="sec-label">Security</div>
+
+        <div class="field">
+          <label>Password</label>
+          <div class="field-wrap">
+            <input type="password" name="password1" placeholder="Min. 8 characters" id="pw1" oninput="checkStrength(this.value)">
+            <span class="field-icon clickable" onclick="togglePw('pw1',this)">👁</span>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bar"><div class="pw-fill" id="pwFill"></div></div>
+            <div class="pw-text" id="pwText">Enter a password</div>
+          </div>
+          {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label>Confirm Password</label>
+          <div class="field-wrap">
+            <input type="password" name="password2" placeholder="Repeat your password" id="pw2">
+            <span class="field-icon clickable" onclick="togglePw('pw2',this)">👁</span>
+          </div>
+          {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="terms">
+          <input type="checkbox" required>
+          <span>I agree to the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a></span>
+        </div>
+
+        <button type="submit" class="btn-submit">Create My Account →</button>
+      </form>
+
+      <div class="login-link">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+
+      <div class="lawyer-cta">
+        <p>Are you a lawyer?</p>
+        <a href="/lawyers/register/">👨‍⚖️ Register as a Lawyer instead →</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePw(id, el) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; el.textContent = '🙈'; }
+    else { input.type = 'password'; el.textContent = '👁'; }
+  }
+
+  function checkStrength(val) {
+    const fill = document.getElementById('pwFill');
+    const text = document.getElementById('pwText');
+    let score = 0;
+    if (val.length >= 8)  score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w:'0%',   c:'transparent', t:'Enter a password' },
+      { w:'25%',  c:'#ef4444',     t:'Weak' },
+      { w:'50%',  c:'#f97316',     t:'Fair' },
+      { w:'75%',  c:'#eab308',     t:'Good' },
+      { w:'100%', c:'#22c55e',     t:'Strong ✓' },
+    ];
+    fill.style.width = levels[score].w;
+    fill.style.background = levels[score].c;
+    text.textContent = levels[score].t;
+    text.style.color = levels[score].c || 'rgba(255,255,255,0.45)';
+  }
+</script>
+</body>
+</html>

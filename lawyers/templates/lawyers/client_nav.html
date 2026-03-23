@@ -1,0 +1,551 @@
+{% load static %}
+
+<style>
+  /* ═══════════════════════════════════════════════
+     ADVOCHAT CLIENT NAV — REDESIGNED
+     Improved colour palette — deep navy (not pitch black)
+     ═══════════════════════════════════════════════ */
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    /* ── Dark Mode (default) ── */
+    --cn-bg:      #0e0f1e;          /* deep navy, not pitch black */
+    --cn-sidebar: #12132a;          /* sidebar slightly lighter    */
+    --cn-card:    #161728;          /* card surface                */
+    --cn-card2:   #1c1d38;          /* elevated card               */
+    --cn-border:  rgba(91,108,247,0.22);
+    --cn-border2: rgba(255,255,255,0.08);
+    --cn-accent:  #5B6CF7;          /* slightly brighter blue      */
+    --cn-accent2: #4A5CF7;
+    --cn-lt:      #8b96fa;          /* light blue text             */
+    --cn-glow:    rgba(91,108,247,0.16);
+    --cn-glow2:   rgba(91,108,247,0.08);
+    --cn-muted:   rgba(220,225,255,0.50);
+    --cn-muted2:  rgba(220,225,255,0.28);
+    --cn-text:    #eceeff;          /* warm white, easier on eyes  */
+    --cn-h:       60px;
+    --cn-w:       240px;
+    --cn-slim:    64px;
+    --cn-red:     #f87171;
+    --cn-amber:   #fbbf24;
+    --cn-green:   #4ade80;
+  }
+
+  body.light-mode {
+    --cn-bg:      #f1f3ff;
+    --cn-sidebar: #ffffff;
+    --cn-card:    #ffffff;
+    --cn-card2:   #eef0ff;
+    --cn-border:  rgba(91,108,247,0.18);
+    --cn-border2: rgba(0,0,0,0.07);
+    --cn-glow:    rgba(91,108,247,0.10);
+    --cn-glow2:   rgba(91,108,247,0.05);
+    --cn-muted:   rgba(10,12,40,0.50);
+    --cn-muted2:  rgba(10,12,40,0.32);
+    --cn-text:    #0e0f1e;
+  }
+
+  body {
+    background: var(--cn-bg);
+    color: var(--cn-text);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── FIXED SIDEBAR ─────────────────────────────── */
+  .cn-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--cn-slim);
+    background: var(--cn-sidebar);
+    border-right: 1px solid var(--cn-border2);
+    display: flex; flex-direction: column;
+    z-index: 200; overflow: hidden;
+    transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cn-sidebar.open { width: var(--cn-w); }
+
+  /* Brand */
+  .cn-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid var(--cn-border2);
+    flex-shrink: 0; text-decoration: none; min-height: var(--cn-h);
+    overflow: hidden;
+  }
+  .cn-brand-img { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+  .cn-brand-text { overflow: hidden; white-space: nowrap; opacity: 0; transition: opacity 0.2s; min-width: 0; }
+  .cn-sidebar.open .cn-brand-text { opacity: 1; }
+  .cn-brand-name { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; color: var(--cn-text); line-height: 1; }
+  .cn-brand-sub  { font-size: 9px; color: var(--cn-lt); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+
+  /* Toggle arrow */
+  .cn-toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 38px; flex-shrink: 0;
+    background: none; border: none; border-bottom: 1px solid var(--cn-border2);
+    color: var(--cn-muted); font-size: 18px; cursor: pointer;
+    transition: all 0.18s; line-height: 1;
+  }
+  .cn-toggle:hover { background: var(--cn-glow); color: var(--cn-text); }
+
+  /* Nav */
+  .cn-nav { flex: 1; padding: 10px 6px; overflow-y: auto; overflow-x: hidden; }
+  .cn-nav-group {
+    font-size: 8px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--cn-muted2);
+    padding: 10px 10px 4px; white-space: nowrap;
+    opacity: 0; max-height: 0; overflow: hidden;
+    transition: opacity 0.2s, max-height 0.2s;
+  }
+  .cn-sidebar.open .cn-nav-group { opacity: 1; max-height: 30px; }
+
+  .cn-nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 500;
+    color: var(--cn-muted); text-decoration: none;
+    transition: all 0.18s; margin-bottom: 2px;
+    white-space: nowrap; overflow: hidden; position: relative;
+  }
+  .cn-nav-item:hover { background: var(--cn-glow); color: var(--cn-text); }
+  .cn-nav-item.active {
+    background: rgba(91,108,247,0.16);
+    color: var(--cn-lt);
+    border-left: 3px solid var(--cn-accent);
+    padding-left: 9px;
+  }
+  .cn-nav-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+  .cn-nav-label { font-size: 13px; opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+  .cn-sidebar.open .cn-nav-label { opacity: 1; }
+
+  /* Slim tooltip */
+  .cn-sidebar:not(.open) .cn-nav-item:hover::after {
+    content: attr(data-label);
+    position: absolute; left: calc(var(--cn-slim) + 8px);
+    top: 50%; transform: translateY(-50%);
+    background: var(--cn-card2); color: var(--cn-text);
+    font-size: 12px; font-weight: 600; padding: 5px 12px;
+    border-radius: 8px; border: 1px solid var(--cn-border2);
+    white-space: nowrap; z-index: 300; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  /* Chat Guide item (no link) */
+  .cn-nav-guide {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    margin-bottom: 2px; cursor: default;
+    background: rgba(91,108,247,0.06);
+    border: 1px dashed rgba(91,108,247,0.20);
+    overflow: hidden;
+  }
+  .cn-guide-text {
+    font-size: 11px; color: var(--cn-muted); line-height: 1.5;
+    opacity: 0; transition: opacity 0.2s; white-space: normal;
+    max-width: 160px;
+  }
+  .cn-sidebar.open .cn-guide-text { opacity: 1; }
+  .cn-guide-text strong { color: var(--cn-lt); }
+
+  /* Footer */
+  .cn-sidebar-footer { padding: 8px 6px; border-top: 1px solid var(--cn-border2); flex-shrink: 0; }
+  .cn-logout {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 12px;
+    color: rgba(248,113,113,0.65); text-decoration: none;
+    transition: all 0.18s; white-space: nowrap; overflow: hidden;
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; width: 100%; font-size: 13px;
+  }
+  .cn-logout:hover { background: rgba(248,113,113,0.10); color: var(--cn-red); }
+  .cn-logout-label { opacity: 0; transition: opacity 0.2s; }
+  .cn-sidebar.open .cn-logout-label { opacity: 1; }
+
+  /* ── TOPBAR ──────────────────────────────────────── */
+  .cn-topbar {
+    position: fixed; top: 0; right: 0; height: var(--cn-h);
+    left: var(--cn-slim); z-index: 190;
+    background: rgba(14, 15, 30, 0);
+    backdrop-filter: blur(18px) saturate(1.4);
+    display: flex; align-items: center;
+    padding: 0 20px; gap: 10px;
+    transition: left 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  body.light-mode .cn-topbar {
+    background: rgba(255,255,255,0.92);
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+  }
+  .cn-topbar.sidebar-open { left: var(--cn-w); }
+
+  /* Brand name in topbar — hides when sidebar opens */
+  .cn-topbar-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--cn-text);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    transition: opacity 0.25s, transform 0.25s;
+    opacity: 1;
+    margin-right: 4px;
+  }
+  .cn-topbar.sidebar-open .cn-topbar-brand {
+    opacity: 0; pointer-events: none; transform: translateX(-8px);
+  }
+
+  .cn-topbar-spacer { flex: 1; }
+
+  /* Find Lawyer text button */
+  .cn-find-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 20px;
+    background: var(--cn-glow2); border: 1px solid var(--cn-border);
+    color: var(--cn-lt); font-size: 12px; font-weight: 600;
+    text-decoration: none; transition: all 0.18s; white-space: nowrap;
+  }
+  .cn-find-btn:hover { background: var(--cn-glow); border-color: var(--cn-accent); color: var(--cn-text); }
+
+  /* Notification bell */
+  .cn-notif-wrap { position: relative; }
+  .cn-notif-btn {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--cn-card); border: 1px solid var(--cn-border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; color: var(--cn-text); cursor: pointer;
+    transition: all 0.18s; position: relative; text-decoration: none;
+  }
+  .cn-notif-btn:hover { border-color: var(--cn-accent); background: var(--cn-glow); }
+  .cn-notif-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--cn-red); color: #fff;
+    font-size: 9px; font-weight: 700; min-width: 17px; height: 17px;
+    border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; border: 2px solid var(--cn-bg);
+    font-family: 'DM Sans', sans-serif; padding: 0 3px;
+  }
+
+  /* Notification dropdown */
+  .cn-notif-dropdown {
+    position: absolute; top: calc(100% + 10px); right: 0;
+    width: 320px; background: var(--cn-card2);
+    border: 1px solid var(--cn-border2); border-radius: 16px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+    z-index: 400; overflow: hidden;
+    opacity: 0; transform: translateY(-8px) scale(0.97);
+    pointer-events: none; transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cn-notif-dropdown.open {
+    opacity: 1; transform: translateY(0) scale(1); pointer-events: all;
+  }
+  .cn-nd-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--cn-border2);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cn-nd-title { font-size: 13px; font-weight: 700; color: var(--cn-text); }
+  .cn-nd-mark { font-size: 11px; color: var(--cn-lt); cursor: pointer; font-weight: 600; background: none; border: none; }
+  .cn-nd-mark:hover { color: var(--cn-text); }
+  .cn-nd-list { max-height: 300px; overflow-y: auto; }
+  .cn-nd-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 18px; border-bottom: 1px solid var(--cn-border2);
+    text-decoration: none; color: inherit; transition: background 0.15s;
+  }
+  .cn-nd-item:last-child { border-bottom: none; }
+  .cn-nd-item:hover { background: var(--cn-glow2); }
+  .cn-nd-item.unread { background: rgba(91,108,247,0.07); }
+  .cn-nd-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .cn-nd-icon.accepted { background: rgba(74,222,128,0.12); }
+  .cn-nd-icon.chat     { background: rgba(91,108,247,0.15); }
+  .cn-nd-icon.hearing  { background: rgba(251,191,36,0.12); }
+  .cn-nd-icon.rejected { background: rgba(248,113,113,0.12); }
+  .cn-nd-body { flex: 1; min-width: 0; }
+  .cn-nd-msg  { font-size: 12px; font-weight: 600; color: var(--cn-text); line-height: 1.4; margin-bottom: 2px; }
+  .cn-nd-time { font-size: 10px; color: var(--cn-muted2); }
+  .cn-nd-dot  {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--cn-accent); flex-shrink: 0; margin-top: 4px;
+  }
+  .cn-nd-footer {
+    padding: 10px 18px; text-align: center; border-top: 1px solid var(--cn-border2);
+  }
+  .cn-nd-footer a { font-size: 12px; color: var(--cn-lt); font-weight: 600; text-decoration: none; }
+  .cn-nd-footer a:hover { color: var(--cn-text); }
+  .cn-nd-empty { padding: 28px; text-align: center; color: var(--cn-muted); font-size: 12px; }
+
+  /* Theme toggle */
+  .cn-theme-toggle {
+    display: flex; align-items: center;
+    background: var(--cn-card); border: 1px solid var(--cn-border2);
+    border-radius: 22px; padding: 3px; gap: 2px;
+  }
+  .cn-theme-btn {
+    width: 28px; height: 28px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+    border: none; background: none; color: var(--cn-muted);
+  }
+  .cn-theme-btn.active { background: var(--cn-accent); color: #fff; }
+
+  /* Avatar */
+  .cn-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid var(--cn-accent); background: var(--cn-glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--cn-lt);
+    font-family: 'Cinzel', serif; overflow: hidden;
+    text-decoration: none; transition: all 0.18s;
+  }
+  .cn-avatar:hover { border-color: #fff; transform: scale(1.05); }
+  .cn-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ── MAIN CONTENT OFFSET ─────────────────────────── */
+  #cnMain {
+    margin-top: var(--cn-h);
+    margin-left: var(--cn-slim);
+    transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1);
+    min-height: calc(100vh - var(--cn-h));
+  }
+  #cnMain.sidebar-open { margin-left: var(--cn-w); }
+
+  /* Scrollbar */
+  .cn-nav::-webkit-scrollbar { width: 3px; }
+  .cn-nav::-webkit-scrollbar-thumb { background: var(--cn-border); border-radius: 3px; }
+  .cn-nd-list::-webkit-scrollbar { width: 3px; }
+  .cn-nd-list::-webkit-scrollbar-thumb { background: var(--cn-border2); border-radius: 3px; }
+
+  body.light-mode .cn-sidebar { box-shadow: 2px 0 16px rgba(0,0,0,0.07); }
+  body.light-mode .cn-topbar  { box-shadow: 0 1px 12px rgba(0,0,0,0.06); }
+
+  @media(max-width:768px) {
+    .cn-sidebar { transform: translateX(-100%); }
+    .cn-sidebar.open { transform: translateX(0); width: var(--cn-w); }
+    .cn-topbar, .cn-topbar.sidebar-open { left: 0; }
+    #cnMain { margin-left: 0 !important; }
+    .cn-find-btn span.cn-find-text { display: none; }
+  }
+</style>
+
+<!-- ═══ FIXED SIDEBAR ═══ -->
+<aside class="cn-sidebar" id="cnSidebar">
+
+  <a href="{% url 'home' %}" class="cn-brand">
+    <img src="{% static '4.png' %}" alt="AdvoChat" class="cn-brand-img">
+    <div class="cn-brand-text">
+      <div class="cn-brand-name">AdvoChat</div>
+      <div class="cn-brand-sub">Client Hub</div>
+    </div>
+  </a>
+
+  <button class="cn-toggle" id="cnToggleBtn" onclick="cnToggleSidebar()" title="Toggle sidebar">
+    <span id="cnToggleIcon">›</span>
+  </button>
+
+  <nav class="cn-nav">
+
+    <div class="cn-nav-group">General</div>
+    <a href="{% url 'client_dashboard' %}"
+       class="cn-nav-item {% if active_page == 'dashboard' %}active{% endif %}"
+       data-label="Dashboard">
+      <span class="cn-nav-icon">📊</span>
+      <span class="cn-nav-label">Dashboard</span>
+    </a>
+
+    <div class="cn-nav-group">Legal Help</div>
+    <a href="{% url 'lawyer_list' %}"
+       class="cn-nav-item {% if active_page == 'lawyers' %}active{% endif %}"
+       data-label="Find Lawyers">
+      <span class="cn-nav-icon">🔍</span>
+      <span class="cn-nav-label">Find Lawyers</span>
+    </a>
+    <a href="{% url 'chat_page' %}"
+       class="cn-nav-item {% if active_page == 'chat' %}active{% endif %}"
+       data-label="AI Legal Chat">
+      <span class="cn-nav-icon">🤖</span>
+      <span class="cn-nav-label">AI Legal Chat</span>
+    </a>
+
+    <div class="cn-nav-group">My Activity</div>
+    <a href="{% url 'client_appointments' %}"
+       class="cn-nav-item {% if active_page == 'appointments' %}active{% endif %}"
+       data-label="Appointments">
+      <span class="cn-nav-icon">📅</span>
+      <span class="cn-nav-label">Appointments</span>
+    </a>
+    <a href="{% url 'client_cases' %}"
+       class="cn-nav-item {% if active_page == 'cases' %}active{% endif %}"
+       data-label="My Cases">
+      <span class="cn-nav-icon">⚖️</span>
+      <span class="cn-nav-label">My Cases</span>
+    </a>
+
+
+    <div class="cn-nav-group">Account</div>
+    <a href="{% url 'client_profile' %}"
+       class="cn-nav-item {% if active_page == 'profile' %}active{% endif %}"
+       data-label="My Profile">
+      <span class="cn-nav-icon">👤</span>
+      <span class="cn-nav-label">My Profile</span>
+    </a>
+    <a href="{% url 'client_edit_profile' %}"
+       class="cn-nav-item {% if active_page == 'edit_profile' %}active{% endif %}"
+       data-label="Edit Profile">
+      <span class="cn-nav-icon">✏️</span>
+      <span class="cn-nav-label">Edit Profile</span>
+    </a>
+    <a href="{% url 'client_notifications' %}"
+       class="cn-nav-item {% if active_page == 'notifications' %}active{% endif %}"
+       data-label="Notifications">
+      <span class="cn-nav-icon">🔔</span>
+      <span class="cn-nav-label">Notifications</span>
+    </a>
+
+  </nav>
+
+  <div class="cn-sidebar-footer">
+    <button class="cn-logout" onclick="window.location='{% url 'logout' %}'">
+      <span class="cn-nav-icon">🚪</span>
+      <span class="cn-logout-label">Sign Out</span>
+    </button>
+  </div>
+
+</aside>
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="cn-topbar" id="cnTopbar">
+
+  <!-- Brand name — hides when sidebar opens -->
+  <span class="cn-topbar-brand">AdvoChat</span>
+
+  <div class="cn-topbar-spacer"></div>
+
+  <!-- Find Lawyer text button -->
+  <a href="{% url 'lawyer_list' %}" class="cn-find-btn">
+    <span>🔍</span><span class="cn-find-text">Find Lawyer</span>
+  </a>
+
+  <!-- Notification Bell -->
+  <div class="cn-notif-wrap">
+    <button class="cn-notif-btn" id="cnNotifBtn" onclick="cnToggleNotif(event)" title="Notifications">
+      🔔
+      {% if notif_count %}
+        <span class="cn-notif-badge">{{ notif_count }}</span>
+      {% endif %}
+    </button>
+
+    <div class="cn-notif-dropdown" id="cnNotifDropdown">
+      <div class="cn-nd-head">
+        <span class="cn-nd-title">🔔 Notifications</span>
+        {% if notif_count %}
+          <button class="cn-nd-mark" onclick="cnMarkAllRead()">Mark all read</button>
+        {% endif %}
+      </div>
+      <div class="cn-nd-list" id="cnNdList">
+        {% if recent_notifications %}
+          {% for n in recent_notifications %}
+          <a href="{{ n.link|default:'#' }}" class="cn-nd-item {% if not n.is_read %}unread{% endif %}">
+            <div class="cn-nd-icon
+              {% if n.notif_type == 'appointment_accepted' %}accepted
+              {% elif n.notif_type == 'appointment_rejected' %}rejected
+              {% elif n.notif_type == 'new_chat' %}chat
+              {% else %}hearing{% endif %}">
+              {% if n.notif_type == 'appointment_accepted' %}✅
+              {% elif n.notif_type == 'appointment_rejected' %}❌
+              {% elif n.notif_type == 'new_chat' %}💬
+              {% elif n.notif_type == 'hearing_update' %}📋
+              {% else %}🔔{% endif %}
+            </div>
+            <div class="cn-nd-body">
+              <div class="cn-nd-msg">{{ n.title }}</div>
+              <div class="cn-nd-time">{{ n.created_at|timesince }} ago</div>
+            </div>
+            {% if not n.is_read %}<div class="cn-nd-dot"></div>{% endif %}
+          </a>
+          {% endfor %}
+        {% else %}
+          <div class="cn-nd-empty">🎉 You're all caught up!</div>
+        {% endif %}
+      </div>
+      <div class="cn-nd-footer">
+        <a href="{% url 'client_notifications' %}">View all notifications →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme toggle -->
+  <div class="cn-theme-toggle">
+    <button class="cn-theme-btn" id="cnDarkBtn" onclick="cnSetTheme('dark')" title="Dark mode">🌙</button>
+    <button class="cn-theme-btn" id="cnLightBtn" onclick="cnSetTheme('light')" title="Light mode">☀️</button>
+  </div>
+
+  <!-- Profile avatar -->
+  <a href="{% url 'client_profile' %}" class="cn-avatar" title="My Profile">
+    {% if request.user.profile_photo %}
+      <img src="{{ request.user.profile_photo.url }}" alt="">
+    {% else %}
+      {{ request.user.username|first|upper }}
+    {% endif %}
+  </a>
+
+</div>
+
+<script>
+// ── Sidebar toggle ──────────────────────────────
+function cnToggleSidebar() {
+  const s    = document.getElementById('cnSidebar');
+  const tb   = document.getElementById('cnTopbar');
+  const main = document.getElementById('cnMain');
+  const icon = document.getElementById('cnToggleIcon');
+  const open = s.classList.toggle('open');
+  tb.classList.toggle('sidebar-open', open);
+  if (main) main.classList.toggle('sidebar-open', open);
+  icon.textContent = open ? '‹' : '›';
+  localStorage.setItem('cn_sidebar', open ? '1' : '0');
+}
+
+// ── Theme toggle ────────────────────────────────
+function cnSetTheme(t) {
+  document.body.classList.toggle('light-mode', t === 'light');
+  localStorage.setItem('cn_theme', t);
+  document.getElementById('cnDarkBtn').classList.toggle('active', t === 'dark');
+  document.getElementById('cnLightBtn').classList.toggle('active', t === 'light');
+}
+
+// ── Notification dropdown ───────────────────────
+function cnToggleNotif(e) {
+  e.stopPropagation();
+  document.getElementById('cnNotifDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const d = document.getElementById('cnNotifDropdown');
+  const b = document.getElementById('cnNotifBtn');
+  if (d && !d.contains(e.target) && e.target !== b) {
+    d.classList.remove('open');
+  }
+});
+
+function cnMarkAllRead() {
+  fetch('/accounts/notifications/mark-read/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' }
+  }).then(() => {
+    // Remove all unread dots + badges
+    document.querySelectorAll('.cn-nd-dot').forEach(el => el.remove());
+    document.querySelectorAll('.cn-nd-item.unread').forEach(el => el.classList.remove('unread'));
+    const badge = document.querySelector('.cn-notif-badge');
+    if (badge) badge.remove();
+    document.querySelector('.cn-nd-mark') && document.querySelector('.cn-nd-mark').remove();
+  });
+}
+
+// ── Init on load ────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  cnSetTheme(localStorage.getItem('cn_theme') || 'dark');
+  if (localStorage.getItem('cn_sidebar') === '1') {
+    document.getElementById('cnSidebar').classList.add('open');
+    document.getElementById('cnTopbar').classList.add('sidebar-open');
+    const m = document.getElementById('cnMain');
+    if (m) m.classList.add('sidebar-open');
+    document.getElementById('cnToggleIcon').textContent = '‹';
+  }
+});
+</script>

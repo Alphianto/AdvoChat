@@ -1,0 +1,108 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Cases — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.f-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:none;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .18s;}
+.f-btn:hover{border-color:var(--red-border);color:var(--red);}
+.f-btn.active{background:var(--red-glow);border-color:var(--red-border);color:var(--red);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">📁</div>
+    <div>
+      <div class="ph-title">All Cases</div>
+      <div class="ph-sub">Monitor every legal case on the platform — {{ cases.count }} total</div>
+    </div>
+  </div>
+  <a href="?export=csv" class="ph-btn">⬇️ Export CSV</a>
+</div>
+
+<div class="cards-row" style="margin-bottom:18px;">
+  <div class="wcard wc-green" style="animation-delay:.00s">
+    <div class="wc-ico-wrap wci-green" style="margin-bottom:10px;">✅</div>
+    <div class="wc-num">{{ active_count }}</div>
+    <div class="wc-label">Active</div>
+  </div>
+  <div class="wcard wc-gold" style="animation-delay:.05s">
+    <div class="wc-ico-wrap wci-gold" style="margin-bottom:10px;">📅</div>
+    <div class="wc-num">{{ adjourned_count }}</div>
+    <div class="wc-label">Adjourned</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.10s">
+    <div class="wc-ico-wrap wci-blue" style="margin-bottom:10px;">📦</div>
+    <div class="wc-num">{{ disposed_count }}</div>
+    <div class="wc-label">Disposed</div>
+  </div>
+  <div class="wcard wc-red" style="animation-delay:.15s">
+    <div class="wc-ico-wrap wci-red" style="margin-bottom:10px;">🔒</div>
+    <div class="wc-num">{{ closed_count }}</div>
+    <div class="wc-label">Closed</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <a href="{% url 'admin_cases' %}" class="f-btn {% if not status_filter %}active{% endif %}">All</a>
+  <a href="?status=active"    class="f-btn {% if status_filter == 'active' %}active{% endif %}">✅ Active</a>
+  <a href="?status=adjourned" class="f-btn {% if status_filter == 'adjourned' %}active{% endif %}">📅 Adjourned</a>
+  <a href="?status=pending"   class="f-btn {% if status_filter == 'pending' %}active{% endif %}">⏳ Pending</a>
+  <a href="?status=disposed"  class="f-btn {% if status_filter == 'disposed' %}active{% endif %}">📦 Disposed</a>
+  <a href="?status=closed"    class="f-btn {% if status_filter == 'closed' %}active{% endif %}">🔒 Closed</a>
+</div>
+
+<div class="tc">
+  <div class="tc-h"><div class="tc-title">Case Registry</div></div>
+  <table class="gt">
+    <thead>
+      <tr>
+        <th>Case Title</th>
+        <th>Client</th>
+        <th>Lawyer</th>
+        <th>Type</th>
+        <th>Next Hearing</th>
+        <th>Started</th>
+        <th>Status</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for case in cases %}
+      <tr>
+        <td style="font-weight:600;max-width:200px;">{{ case.case_title }}</td>
+        <td>
+          <div class="ucell">
+            <div class="dav da2">
+              {% if case.client.profile_photo %}<img src="{{ case.client.profile_photo.url }}" alt="">{% else %}{{ case.client.username|first|upper }}{% endif %}
+            </div>
+            <div class="um">@{{ case.client.username }}</div>
+          </div>
+        </td>
+        <td style="font-size:11px;color:var(--muted);">Adv. {{ case.lawyer.full_name }}</td>
+        <td><span class="badge b-a">{{ case.get_case_type_display }}</span></td>
+        <td style="font-size:11px;{% if case.next_hearing_date %}color:var(--amber);{% else %}color:var(--muted);{% endif %}">
+          {{ case.next_hearing_date|date:"d M Y"|default:"TBD" }}
+        </td>
+        <td style="font-size:11px;color:var(--muted);">{{ case.start_date|date:"d M Y" }}</td>
+        <td>
+          {% if case.status == 'active' %}<span class="badge b-v">Active</span>
+          {% elif case.status == 'adjourned' %}<span class="badge b-p">Adjourned</span>
+          {% elif case.status == 'pending' %}<span class="badge b-a">Pending</span>
+          {% elif case.status == 'disposed' %}<span class="badge b-g">Disposed</span>
+          {% else %}<span class="badge b-r">Closed</span>{% endif %}
+        </td>
+        <td>
+          <a href="{% url 'lawyer_case_detail' case.pk %}" class="abtn ab-ok" target="_blank">View →</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">No cases found{% if status_filter %} for this filter{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

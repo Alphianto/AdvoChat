@@ -1,0 +1,182 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Reports — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.ccrd{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;animation:fadeUp .4s .1s ease both;}
+.ccrd-top{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px 10px;}
+.ccrd-title{font-size:13px;font-weight:700;color:var(--text);}
+.ccrd-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.ccrd-body{padding:0 14px 16px;position:relative;height:200px;}
+.leg-d{width:9px;height:9px;border-radius:50%;}
+.leg-t{font-size:10px;color:var(--muted);}
+@media(max-width:1100px){.charts-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">📈</div>
+    <div>
+      <div class="ph-title">Reports & Analytics</div>
+      <div class="ph-sub">Platform statistics — last 6 months</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="?export=appointments" class="ph-btn" style="font-size:12px;padding:8px 16px;">⬇️ Appointments CSV</a>
+    <a href="?export=users" class="ph-btn" style="font-size:12px;padding:8px 16px;">⬇️ Users CSV</a>
+    <a href="?export=cases" class="ph-btn" style="font-size:12px;padding:8px 16px;">⬇️ Cases CSV</a>
+  </div>
+</div>
+
+<!-- Summary cards -->
+<div class="cards-row" style="margin-bottom:20px;">
+  <div class="wcard wc-red" style="animation-delay:.00s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-red">👥</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#e11d48" stroke-dasharray="75 38" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#e11d48">+{{ user_growth }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ total_users }}</div>
+    <div class="wc-label">Total Users</div>
+    <div class="wc-sub up">↑ {{ new_users_month }} new this month</div>
+  </div>
+  <div class="wcard wc-gold" style="animation-delay:.05s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-gold">📅</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#d97706" stroke-dasharray="80 33" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#d97706">{{ appt_acceptance }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ total_appointments }}</div>
+    <div class="wc-label">Total Appointments</div>
+    <div class="wc-sub up">{{ appt_acceptance }}% acceptance rate</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.10s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-green">⚖️</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#16a34a" stroke-dasharray="70 43" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#16a34a">{{ case_resolution }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ total_cases }}</div>
+    <div class="wc-label">Total Cases</div>
+    <div class="wc-sub up">{{ case_resolution }}% resolved</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.15s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-purp">🤖</div>
+      <svg class="wc-ring" viewBox="0 0 48 48"><circle class="rt" cx="24" cy="24" r="18"/><circle class="rf" cx="24" cy="24" r="18" stroke="#7c3aed" stroke-dasharray="88 25" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" class="rl" fill="#7c3aed">{{ ai_accuracy }}%</text></svg>
+    </div>
+    <div class="wc-num">{{ total_ai_chats }}</div>
+    <div class="wc-label">Total AI Chats</div>
+    <div class="wc-sub up">{{ ai_accuracy }}% accuracy</div>
+  </div>
+</div>
+
+<!-- Charts row 1 -->
+<div class="charts-row">
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">📅 Monthly Appointments</div><div class="ccrd-sub">Last 6 months</div></div>
+    </div>
+    <div class="ccrd-body"><canvas id="rC1"></canvas></div>
+  </div>
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">👥 New Users Growth</div><div class="ccrd-sub">Clients vs Lawyers</div></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="leg-d" style="background:#7c3aed;"></span><span class="leg-t">Clients</span>
+        <span class="leg-d" style="background:#0d9488;margin-left:4px;"></span><span class="leg-t">Lawyers</span>
+      </div>
+    </div>
+    <div class="ccrd-body"><canvas id="rC2"></canvas></div>
+  </div>
+</div>
+
+<!-- Charts row 2 -->
+<div class="charts-row">
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">⚖️ Cases by Status</div><div class="ccrd-sub">Current distribution</div></div>
+    </div>
+    <div class="ccrd-body" style="height:180px;"><canvas id="rC3"></canvas></div>
+  </div>
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">🤖 AI Chat Volume</div><div class="ccrd-sub">Daily chats this month</div></div>
+    </div>
+    <div class="ccrd-body"><canvas id="rC4"></canvas></div>
+  </div>
+</div>
+
+<!-- Top lawyers table -->
+<div class="tc">
+  <div class="tc-h"><div class="tc-title">🏆 Top Lawyers by Cases</div></div>
+  <table class="gt">
+    <thead><tr><th>Lawyer</th><th>Specialization</th><th>Active Cases</th><th>Appointments</th><th>Rating</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for lawyer in top_lawyers %}
+      <tr>
+        <td>
+          <div class="ucell">
+            <div class="dav da{{ forloop.counter }}">
+              {% if lawyer.profile_photo %}<img src="{{ lawyer.profile_photo.url }}" alt="">{% else %}{{ lawyer.full_name|first|upper }}{% endif %}
+            </div>
+            <div>
+              <div class="un">Adv. {{ lawyer.full_name }}</div>
+              <div class="um">@{{ lawyer.user.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge b-a">{{ lawyer.get_specialization_display }}</span></td>
+        <td style="font-weight:700;color:var(--green);">{{ lawyer.active_cases_count }}</td>
+        <td>{{ lawyer.appointments.count }}</td>
+        <td>⭐ {{ lawyer.rating|floatformat:1 }}</td>
+        <td><span class="badge b-v">Verified</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted);">No data yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+const months = {{ month_labels|safe }};
+const apptData = {{ monthly_appts|safe }};
+const clientGrowth = {{ client_growth_data|safe }};
+const lawyerGrowth = {{ lawyer_growth_data|safe }};
+const caseStatusLabels = {{ case_status_labels|safe }};
+const caseStatusData = {{ case_status_data|safe }};
+const aiDaily = {{ ai_daily_data|safe }};
+
+function cOpts(t){
+  const g=t==='dark'?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+  const tx=t==='dark'?'rgba(240,240,255,0.45)':'rgba(26,26,46,0.45)';
+  return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:tx,font:{size:10}},grid:{color:g}},y:{ticks:{color:tx,font:{size:10}},grid:{color:g}}}};
+}
+
+const t=document.documentElement.getAttribute('data-theme');
+
+new Chart(document.getElementById('rC1'),{type:'bar',data:{
+  labels:months,datasets:[{label:'Appointments',data:apptData,backgroundColor:'rgba(225,29,72,0.70)',borderRadius:8}]},options:cOpts(t)});
+
+const o2=cOpts(t); o2.plugins.legend={display:true,labels:{color:t==='dark'?'rgba(240,240,255,0.45)':'rgba(26,26,46,0.45)',font:{size:10},boxWidth:8}};
+new Chart(document.getElementById('rC2'),{type:'line',data:{
+  labels:months,
+  datasets:[
+    {label:'Clients',data:clientGrowth,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,0.08)',fill:true,tension:.4,pointRadius:4},
+    {label:'Lawyers',data:lawyerGrowth,borderColor:'#0d9488',backgroundColor:'rgba(13,148,136,0.06)',fill:true,tension:.4,pointRadius:4}
+  ]},options:o2});
+
+new Chart(document.getElementById('rC3'),{type:'doughnut',data:{
+  labels:caseStatusLabels,
+  datasets:[{data:caseStatusData,backgroundColor:['rgba(22,163,74,0.80)','rgba(217,119,6,0.80)','rgba(37,99,235,0.80)','rgba(225,29,72,0.80)','rgba(100,116,139,0.80)'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:t==='dark'?'rgba(240,240,255,0.55)':'rgba(26,26,46,0.55)',font:{size:10},boxWidth:10}}}}});
+
+new Chart(document.getElementById('rC4'),{type:'line',data:{
+  labels:Array.from({length:aiDaily.length},(_,i)=>i+1+''),
+  datasets:[{label:'AI Chats',data:aiDaily,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,0.10)',fill:true,tension:.4,pointRadius:0}]},options:cOpts(t)});
+{% endblock %}

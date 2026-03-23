@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Appointments — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#5B6CF7;--blue-lt:#8b96fa;--blue-glow:rgba(91,108,247,0.16);--blue-dim:rgba(91,108,247,0.08);--dark:#0e0f1e;--card:#161728;--card2:#1c1d38;--border:rgba(91,108,247,0.22);--border2:rgba(255,255,255,0.08);--muted:rgba(220,225,255,0.50);--muted2:rgba(220,225,255,0.28);--white:#eceeff;--red:#f87171;--amber:#fbbf24;--green:#4ade80;--cn-header-h:60px;--cn-slim:64px;--cn-wide:240px;}
+  body.light-mode{--dark:#f1f3ff;--card:#ffffff;--card2:#eef0ff;--border:rgba(91,108,247,0.18);--border2:rgba(0,0,0,0.07);--white:#0e0f1e;--muted:rgba(10,12,40,0.50);--muted2:rgba(10,12,40,0.32);--blue-glow:rgba(91,108,247,0.10);--blue-dim:rgba(91,108,247,0.05);}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;}
+  #cnMain{margin-top:var(--cn-header-h);margin-left:var(--cn-slim);transition:margin-left 0.3s;min-height:calc(100vh - var(--cn-header-h));padding:28px 32px;}
+  #cnMain.sidebar-open{margin-left:var(--cn-wide);}
+
+  /* Messages */
+  .dmsg{padding:10px 14px;border-radius:9px;font-size:12px;margin-bottom:10px;display:flex;align-items:center;gap:7px;border:1px solid transparent;}
+  .dmsg.success{background:rgba(74,222,128,0.10);border-color:rgba(74,222,128,0.2);color:#86efac;}
+
+  /* Page header */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;flex-wrap:wrap;gap:12px;}
+  .ph-left{display:flex;align-items:center;gap:14px;}
+  .ph-icon{width:46px;height:46px;border-radius:14px;background:var(--blue-glow);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .ph-title{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--white);}
+  .ph-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .ph-action{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:22px;background:var(--blue);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:all 0.18s;}
+  .ph-action:hover{background:#4a5ce5;transform:translateY(-1px);}
+
+  /* Status filter */
+  .appt-filters{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .af-tab{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:none;color:var(--muted);cursor:pointer;transition:all 0.18s;text-decoration:none;}
+  .af-tab:hover{background:var(--blue-dim);color:var(--white);}
+  .af-tab.active{background:rgba(91,108,247,0.18);border-color:var(--border);color:var(--blue-lt);}
+
+  /* Stats row */
+  .appt-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px;}
+  .ast-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:12px;transition:border-color 0.2s;}
+  .ast-card:hover{border-color:var(--border);}
+  .ast-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .ast-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .ast-value{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--white);line-height:1;}
+
+  /* Appointment table */
+  .appt-table-wrap{background:var(--card);border:1px solid var(--border2);border-radius:16px;overflow:hidden;}
+  .appt-table{width:100%;border-collapse:collapse;}
+  .appt-table th{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:14px 20px;border-bottom:1px solid var(--border2);text-align:left;}
+  .appt-table td{padding:14px 20px;border-bottom:1px solid var(--border2);font-size:13px;color:var(--white);vertical-align:middle;}
+  .appt-table tr:last-child td{border-bottom:none;}
+  .appt-table tbody tr{transition:background 0.15s;}
+  .appt-table tbody tr:hover{background:var(--blue-dim);}
+
+  /* Lawyer cell */
+  .lawyer-cell{display:flex;align-items:center;gap:10px;}
+  .lawyer-av{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--blue-glow);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .lawyer-av img{width:100%;height:100%;object-fit:cover;display:block;}
+  .lawyer-name{font-weight:600;font-size:13px;}
+  .lawyer-spec{font-size:10px;color:var(--muted);}
+
+  /* Status pills */
+  .status-pill{font-size:9px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:0.5px;}
+  .s-pending  {background:rgba(251,191,36,0.14);color:var(--amber);border:1px solid rgba(251,191,36,0.25);}
+  .s-accepted {background:rgba(74,222,128,0.12);color:var(--green);border:1px solid rgba(74,222,128,0.25);}
+  .s-rejected {background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+  .s-completed{background:rgba(91,108,247,0.16);color:var(--blue-lt);border:1px solid var(--border);}
+  .s-cancelled{background:rgba(100,116,139,0.12);color:#94a3b8;border:1px solid rgba(100,116,139,0.2);}
+
+  .action-link{font-size:12px;color:var(--blue-lt);font-weight:600;text-decoration:none;transition:color 0.15s;}
+  .action-link:hover{color:var(--white);}
+
+  /* Remarks tooltip */
+  .remarks-text{font-size:11px;color:var(--muted);font-style:italic;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* Empty */
+  .empty-state{padding:60px;text-align:center;color:var(--muted);}
+  .empty-icon{font-size:48px;margin-bottom:14px;opacity:0.3;}
+  .empty-text{font-size:14px;margin-bottom:16px;}
+  .empty-cta{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:22px;background:var(--blue);color:#fff;font-size:13px;font-weight:600;text-decoration:none;}
+
+  /* Mobile: hide some columns */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  @media(max-width:1100px){.ast-card .ast-label,.appt-stats{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:900px){.col-remarks,.col-time{display:none;}}
+  @media(max-width:768px){#cnMain{margin-left:0!important;padding:18px 14px;}.appt-stats{grid-template-columns:repeat(2,1fr);}.col-fee{display:none;}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/client_nav.html' with active_page='appointments' %}
+
+<div id="cnMain">
+
+  {% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div class="dmsg {{ message.tags }}">{% if message.tags == 'success' %}✅{% else %}ℹ️{% endif %} {{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-icon">📅</div>
+      <div>
+        <div class="ph-title">My Appointments</div>
+        <div class="ph-sub">Track all your lawyer consultations in one place</div>
+      </div>
+    </div>
+    <a href="{% url 'lawyer_list' %}" class="ph-action">🔍 Book New Appointment</a>
+  </div>
+
+  <!-- Stats row -->
+  <div class="appt-stats">
+    <div class="ast-card">
+      <div class="ast-icon" style="background:var(--blue-dim);">📅</div>
+      <div><div class="ast-label">Total</div><div class="ast-value">{{ appointments.count }}</div></div>
+    </div>
+    <div class="ast-card">
+      <div class="ast-icon" style="background:rgba(251,191,36,0.12);">⏳</div>
+      <div><div class="ast-label">Pending</div><div class="ast-value">{{ appointments|dictsort:"status"|length }}</div></div>
+    </div>
+    <div class="ast-card">
+      <div class="ast-icon" style="background:rgba(74,222,128,0.12);">✅</div>
+      <div><div class="ast-label">Accepted</div>
+        <div class="ast-value">
+          {% with cnt=0 %}
+            {% for a in appointments %}{% if a.status == 'accepted' %}{% with cnt=cnt|add:1 %}{% endwith %}{% endif %}{% endfor %}
+            {{ appointments|dictsort:"status"|length }}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+    <div class="ast-card">
+      <div class="ast-icon" style="background:rgba(91,108,247,0.16);">⚖️</div>
+      <div><div class="ast-label">Completed</div><div class="ast-value">—</div></div>
+    </div>
+    <div class="ast-card">
+      <div class="ast-icon" style="background:rgba(248,113,113,0.12);">❌</div>
+      <div><div class="ast-label">Rejected</div><div class="ast-value">—</div></div>
+    </div>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="appt-filters">
+    <a href="{% url 'client_appointments' %}" class="af-tab {% if not status_filter %}active{% endif %}">All</a>
+    {% for s in status_choices %}
+    <a href="{% url 'client_appointments' %}?status={{ s }}" class="af-tab {% if status_filter == s %}active{% endif %}">
+      {% if s == 'pending' %}⏳{% elif s == 'accepted' %}✅{% elif s == 'rejected' %}❌{% elif s == 'completed' %}🏁{% else %}🚫{% endif %}
+      {{ s|capfirst }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Table -->
+  {% if appointments %}
+  <div class="appt-table-wrap">
+    <table class="appt-table">
+      <thead>
+        <tr>
+          <th>Lawyer</th>
+          <th>Specialization</th>
+          <th>Date</th>
+          <th class="col-time">Time</th>
+          <th class="col-fee">Fee</th>
+          <th>Status</th>
+          <th class="col-remarks">Remarks</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments %}
+        <tr style="animation:fadeUp 0.3s ease {{ forloop.counter0|floatformat:0 }}00ms both;">
+          <td>
+            <div class="lawyer-cell">
+              <div class="lawyer-av">
+                {% if appt.lawyer.profile_photo %}
+                  <img src="{{ appt.lawyer.profile_photo.url }}" alt="">
+                {% else %}
+                  {{ appt.lawyer.first_name|first|upper }}
+                {% endif %}
+              </div>
+              <div>
+                <div class="lawyer-name">Adv. {{ appt.lawyer.full_name }}</div>
+                <div class="lawyer-spec">{{ appt.lawyer.city }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--blue-lt);">{{ appt.lawyer.get_specialization_display }}</td>
+          <td>{{ appt.visiting_date|date:"M j, Y" }}</td>
+          <td class="col-time">{{ appt.visiting_time|time:"g:i A"|default:"—" }}</td>
+          <td class="col-fee">₹{{ appt.lawyer.consultation_fee }}</td>
+          <td><span class="status-pill s-{{ appt.status }}">{{ appt.status|capfirst }}</span></td>
+          <td class="col-remarks">
+            {% if appt.lawyer_remarks %}
+              <div class="remarks-text" title="{{ appt.lawyer_remarks }}">{{ appt.lawyer_remarks }}</div>
+            {% else %}
+              <span style="color:var(--muted2);">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if appt.status == 'accepted' %}
+              {% if appt.case %}
+                <a href="{% url 'client_case_detail' appt.case.pk %}" class="action-link">View Case →</a>
+              {% else %}
+                <span style="color:var(--muted2);font-size:11px;">Awaiting case</span>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'lawyer_profile_public' appt.lawyer.pk %}" class="action-link">View Lawyer →</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📅</div>
+    <div class="empty-text">
+      {% if status_filter %}No {{ status_filter }} appointments found.{% else %}You haven't booked any appointments yet.{% endif %}
+    </div>
+    <a href="{% url 'lawyer_list' %}" class="empty-cta">🔍 Find a Lawyer</a>
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

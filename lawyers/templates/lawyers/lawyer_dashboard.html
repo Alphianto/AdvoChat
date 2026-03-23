@@ -1,0 +1,458 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — {{ lawyer.full_name }} | AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static 'logo_L.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:#00897b; --teal2:#00695c; --teal-lt:#4db6ac;
+    --teal-glow:rgba(0,137,123,0.18);
+    --dark:#060f0e; --dark2:#091614; --card:#0d1e1b; --card2:#112320;
+    --border:rgba(0,137,123,0.18); --border2:rgba(255,255,255,0.06);
+    --muted:rgba(255,255,255,0.42); --muted2:rgba(255,255,255,0.22);
+    --white:#ffffff; --red:#ef4444; --amber:#f59e0b; --green:#22c55e;
+    --sidebar-w:240px;
+  }
+  body.light-mode {
+    --dark:#eef4f2; --dark2:#dceee9; --card:#ffffff; --card2:#f0f8f5;
+    --border:rgba(0,137,123,0.22); --border2:rgba(0,0,0,0.08);
+    --muted:rgba(0,0,0,0.5); --muted2:rgba(0,0,0,0.3);
+    --white:#0a1a17; --teal-glow:rgba(0,137,123,0.10);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;transition:background 0.25s,color 0.25s;}
+
+  /* ── SIDEBAR ── */
+  .sidebar{width:var(--sidebar-w);background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 0.3s,background 0.25s;}
+  .sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid var(--border2);text-decoration:none;}
+  .sidebar-brand img{width:32px;height:32px;object-fit:contain;}
+  .brand-text-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);line-height:1;}
+  .brand-text-sub{font-size:9px;color:var(--teal-lt);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+  .sidebar-profile{padding:14px 18px;border-bottom:1px solid var(--border2);}
+  .sp-wrap{display:flex;align-items:center;gap:11px;}
+  .sp-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--teal);background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .sp-avatar img{width:100%;height:100%;object-fit:cover;}
+  .sp-info{overflow:hidden;min-width:0;}
+  .sp-name{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .verified-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);color:#22c55e;font-size:9px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:5px;letter-spacing:0.5px;}
+  .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+  .nav-group-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:0 8px;margin:12px 0 4px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all 0.18s;margin-bottom:1px;}
+  .nav-item:hover{background:var(--teal-glow);color:var(--white);}
+  .nav-item.active{background:rgba(0,137,123,0.2);color:var(--teal-lt);border-left:3px solid var(--teal);padding-left:7px;}
+  .nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+  .nav-badge.teal{background:var(--teal);}
+  .sidebar-footer{padding:12px 10px;border-top:1px solid var(--border2);}
+  .logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:rgba(239,68,68,0.65);text-decoration:none;transition:all 0.18s;width:100%;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .logout-btn:hover{background:rgba(239,68,68,0.08);color:var(--red);}
+
+  /* ── MAIN ── */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+  .topbar{position:sticky;top:0;z-index:90;background:rgba(6,15,14,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border2);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;transition:background 0.25s;}
+  body.light-mode .topbar{background:rgba(238,244,242,0.96);}
+  .topbar-title-wrap{display:flex;flex-direction:column;}
+  .topbar-title{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--white);line-height:1;}
+  .topbar-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .topbar-right{display:flex;align-items:center;gap:8px;}
+
+  /* Notification button with red dot */
+  .notif-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;transition:all 0.18s;border:1px solid var(--border2);color:var(--muted);background:none;position:relative;}
+  .notif-btn:hover{border-color:var(--teal);color:var(--teal-lt);}
+  .notif-btn .nb-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--dark);animation:pulse 2s infinite;}
+  body.light-mode .notif-btn .nb-dot{border-color:var(--dark);}
+  .notif-btn .nb-count{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;margin-left:2px;line-height:1.4;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
+  /* Theme toggle */
+  .theme-toggle{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:8px;padding:3px;transition:background 0.25s;}
+  body.light-mode .theme-toggle{background:rgba(0,0,0,0.05);}
+  .theme-btn{padding:5px 9px;border:none;border-radius:6px;cursor:pointer;font-size:13px;background:none;color:var(--muted);transition:all 0.18s;line-height:1;font-family:'DM Sans',sans-serif;}
+  .theme-btn:hover{color:var(--white);}
+  .theme-btn.active{background:var(--teal-glow);color:var(--teal-lt);}
+  body.light-mode .theme-btn.active{background:rgba(0,137,123,0.15);color:var(--teal2);}
+
+  /* Content */
+  .content{padding:24px 28px;flex:1;}
+
+  /* Welcome banner */
+  .welcome-card{background:linear-gradient(135deg,#0d2e28 0%,#0a2420 40%,rgba(0,137,123,0.15) 100%);border:1px solid rgba(0,137,123,0.22);border-radius:16px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden;animation:fadeUp 0.4s ease both;}
+  body.light-mode .welcome-card{background:linear-gradient(135deg,#c8ede6 0%,#d8f2ea 60%,rgba(0,137,123,0.06) 100%);}
+  .welcome-card::after{content:'⚖️';position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:70px;opacity:0.07;pointer-events:none;}
+  .welcome-name{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:6px;}
+  .welcome-meta{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .welcome-meta span{color:var(--teal-lt);}
+  .welcome-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,137,123,0.12);border:1px solid rgba(0,137,123,0.22);color:var(--teal-lt);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;}
+
+  /* Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  .stat-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:18px;transition:border-color 0.2s,transform 0.2s,background 0.25s;animation:fadeUp 0.5s ease both;}
+  .stat-card:hover{border-color:rgba(0,137,123,0.35);transform:translateY(-2px);}
+  .stat-card:nth-child(1){animation-delay:.05s;}.stat-card:nth-child(2){animation-delay:.10s;}.stat-card:nth-child(3){animation-delay:.15s;}.stat-card:nth-child(4){animation-delay:.20s;}
+  .stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:11px;background:var(--teal-glow);}
+  .stat-icon.red{background:rgba(239,68,68,0.1);}.stat-icon.amber{background:rgba(245,158,11,0.1);}.stat-icon.green{background:rgba(34,197,94,0.1);}
+  .stat-value{font-family:'Cinzel',serif;font-size:26px;font-weight:700;color:var(--white);line-height:1;margin-bottom:3px;}
+  .stat-label{font-size:11px;color:var(--muted);font-weight:500;}
+  .stat-chip{display:inline-flex;align-items:center;font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;margin-top:7px;}
+  .stat-chip.info{background:rgba(0,137,123,0.12);color:var(--teal-lt);}
+  .stat-chip.warn{background:rgba(245,158,11,0.1);color:#f59e0b;}
+  .stat-chip.up{background:rgba(34,197,94,0.1);color:#22c55e;}
+
+  /* Quick actions */
+  .quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;animation:fadeUp 0.5s 0.12s ease both;}
+  .qa-btn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--border2);text-decoration:none;transition:all 0.18s;}
+  .qa-btn:hover{border-color:var(--teal);background:var(--teal-glow);transform:translateY(-2px);}
+  .qa-icon{font-size:20px;}
+  .qa-label{font-size:11px;font-weight:600;color:var(--muted);text-align:center;}
+  .qa-btn:hover .qa-label{color:var(--teal-lt);}
+
+  /* Two col */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .panel{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;animation:fadeUp 0.5s 0.22s ease both;transition:background 0.25s;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border2);}
+  .panel-title{font-size:13px;font-weight:600;color:var(--white);display:flex;align-items:center;gap:7px;}
+  .panel-action{font-size:11px;color:var(--teal-lt);text-decoration:none;font-weight:600;transition:color 0.18s;}
+  .panel-action:hover{color:var(--teal);}
+
+  /* Appointment rows */
+  .appt-list{padding:4px 0;}
+  .appt-item{display:flex;align-items:flex-start;gap:11px;padding:11px 18px;border-bottom:1px solid var(--border2);transition:background 0.18s;}
+  .appt-item:last-child{border-bottom:none;}
+  .appt-item:hover{background:var(--teal-glow);}
+  .appt-avatar{width:34px;height:34px;border-radius:8px;background:var(--teal-glow);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;}
+  .appt-avatar img{width:100%;height:100%;object-fit:cover;}
+  .appt-info{flex:1;min-width:0;}
+  .appt-name{font-size:12px;font-weight:600;color:var(--white);margin-bottom:2px;}
+  .appt-meta{font-size:10px;color:var(--muted);}
+  .appt-meta span{color:var(--teal-lt);font-weight:500;}
+  .appt-actions{display:flex;gap:5px;flex-shrink:0;}
+  .btn-accept{padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.25);text-decoration:none;transition:all 0.18s;white-space:nowrap;}
+  .btn-accept:hover{background:rgba(34,197,94,0.28);}
+  .btn-reject{padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.2);text-decoration:none;transition:all 0.18s;white-space:nowrap;}
+  .btn-reject:hover{background:rgba(239,68,68,0.22);}
+
+  /* Case rows */
+  .case-list{padding:4px 0;}
+  .case-item{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--border2);text-decoration:none;transition:background 0.18s;}
+  .case-item:last-child{border-bottom:none;}
+  .case-item:hover{background:var(--teal-glow);}
+  .case-icon{width:32px;height:32px;border-radius:8px;background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+  .case-info{flex:1;min-width:0;}
+  .case-title-text{font-size:12px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+  .case-meta{font-size:10px;color:var(--muted);}
+  .status-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px;}
+  .status-active  {background:rgba(34,197,94,0.1); color:#22c55e; border:1px solid rgba(34,197,94,0.2);}
+  .status-adjourned{background:rgba(245,158,11,0.1);color:#f59e0b; border:1px solid rgba(245,158,11,0.2);}
+  .status-pending {background:rgba(0,137,123,0.12);color:#4db6ac; border:1px solid rgba(0,137,123,0.25);}
+  .status-disposed{background:rgba(148,163,184,0.1);color:#94a3b8;border:1px solid rgba(148,163,184,0.2);}
+  .status-closed  {background:rgba(100,116,139,0.1);color:#64748b; border:1px solid rgba(100,116,139,0.2);}
+
+  /* Empty state */
+  .empty-state{padding:28px 18px;text-align:center;}
+  .empty-icon{font-size:26px;margin-bottom:7px;opacity:0.35;}
+  .empty-text{font-size:12px;color:var(--muted);}
+
+  /* Django messages */
+  .django-messages{margin-bottom:16px;}
+  .dmsg{padding:9px 13px;border-radius:9px;font-size:12px;margin-bottom:7px;display:flex;align-items:center;gap:7px;}
+  .dmsg.success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);color:#22c55e;}
+  .dmsg.error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;}
+  .dmsg.info{background:rgba(0,137,123,0.1);border:1px solid rgba(0,137,123,0.2);color:#4db6ac;}
+
+  .rating-stars{color:var(--amber);font-size:12px;}
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none;}
+  .hamburger span{display:block;width:18px;height:2px;background:var(--muted);border-radius:2px;}
+
+  @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:860px){.two-col{grid-template-columns:1fr;}}
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .main{margin-left:0;}
+    .hamburger{display:flex;}
+    .content{padding:16px 12px;}
+    .topbar{padding:0 14px;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .quick-actions{grid-template-columns:repeat(3,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <a href="{% url 'home' %}" class="sidebar-brand">
+    <img src="{% static 'logo_L.png' %}" alt="AdvoChat">
+    <div>
+      <div class="brand-text-name">AdvoChat</div>
+      <div class="brand-text-sub">Lawyer Portal</div>
+    </div>
+  </a>
+
+  <div class="sidebar-profile">
+    <div class="sp-wrap">
+      <div class="sp-avatar">
+        {% if lawyer.profile_photo %}
+          <img src="{{ lawyer.profile_photo.url }}" alt="{{ lawyer.full_name }}">
+        {% else %}
+          {{ lawyer.full_name|first|upper }}
+        {% endif %}
+      </div>
+      <div class="sp-info">
+        <div class="sp-name">{{ lawyer.full_name }}</div>
+        {% if lawyer.is_verified %}
+          <div class="verified-chip">✓ Verified</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a href="{% url 'lawyer_dashboard' %}" class="nav-item active">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-group-label">Cases</div>
+    <a href="{% url 'lawyer_appointments' %}" class="nav-item">
+      <span class="nav-icon">📅</span> Appointments
+      {% if pending_count %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'lawyer_all_cases' %}" class="nav-item">
+      <span class="nav-icon">⚖️</span> All Cases
+      {% if active_count > 0 %}<span class="nav-badge teal">{{ active_count }}</span>{% endif %}
+    </a>
+
+    <div class="nav-group-label">Communication</div>
+    <a href="{% url 'inbox' %}" class="nav-item">
+      <span class="nav-icon">🔔</span> Notifications
+      {% if lawyer_notif_count > 0 %}<span class="nav-badge">{{ lawyer_notif_count }}</span>{% endif %}
+    </a>
+
+    <div class="nav-group-label">Account</div>
+    <a href="{% url 'lawyer_profile_own' %}" class="nav-item">
+      <span class="nav-icon">👤</span> My Profile
+    </a>
+    <a href="{% url 'lawyer_edit_profile' %}" class="nav-item">
+      <span class="nav-icon">✏️</span> Edit Profile
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="logout-btn"><span>🚪</span> Sign Out</a>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title-wrap">
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">Welcome back, {{ lawyer.full_name }}</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+
+      <!-- Notification button — red dot + count if unread -->
+      <a href="{% url 'inbox' %}" class="notif-btn">
+        🔔 Notifications
+        {% if lawyer_notif_count > 0 %}
+          <span class="nb-dot"></span>
+          <span class="nb-count">{{ lawyer_notif_count }}</span>
+        {% endif %}
+      </a>
+
+      <!-- Dark / Light toggle -->
+      <div class="theme-toggle">
+        <button class="theme-btn" id="lDark"  onclick="lawyerSetTheme('dark')"  title="Dark mode">🌙</button>
+        <button class="theme-btn" id="lLight" onclick="lawyerSetTheme('light')" title="Light mode">☀️</button>
+      </div>
+
+    </div>
+  </header>
+
+  <div class="content">
+
+    {% if messages %}
+    <div class="django-messages">
+      {% for message in messages %}
+        <div class="dmsg {{ message.tags }}">
+          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+      <div class="welcome-name">Good day, Adv. {{ lawyer.full_name }} ⚖️</div>
+      <div class="welcome-meta">
+        <span>{{ lawyer.city }}, {{ lawyer.state }}</span>
+        &nbsp;·&nbsp; ₹{{ lawyer.consultation_fee }} consultation fee
+      </div>
+      <span class="welcome-chip">
+        {{ lawyer.get_specialization_display }} &nbsp;·&nbsp; {{ lawyer.experience_years }} yrs experience
+      </span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon red">📅</div>
+        <div class="stat-value">{{ pending_count }}</div>
+        <div class="stat-label">Pending Appointments</div>
+        {% if pending_count > 0 %}<span class="stat-chip warn">⚠ Needs attention</span>
+        {% else %}<span class="stat-chip info">✓ All clear</span>{% endif %}
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚖️</div>
+        <div class="stat-value">{{ active_count }}</div>
+        <div class="stat-label">Active Cases</div>
+        <span class="stat-chip info">In progress</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">✉️</div>
+        <div class="stat-value">{{ lawyer_notif_count|default:0 }}</div>
+        <div class="stat-label">Unread Notifications</div>
+        {% if lawyer_notif_count > 0 %}<span class="stat-chip warn">New alerts</span>
+        {% else %}<span class="stat-chip info">✓ All read</span>{% endif %}
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">⭐</div>
+        <div class="stat-value">{{ lawyer.rating|floatformat:1 }}</div>
+        <div class="stat-label">Average Rating</div>
+        <span class="stat-chip up"><span class="rating-stars">★★★★★</span></span>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="{% url 'lawyer_all_cases' %}" class="qa-btn">
+        <span class="qa-icon">📋</span>
+        <span class="qa-label">All Cases</span>
+      </a>
+      <a href="{% url 'inbox' %}" class="qa-btn" style="position:relative;">
+  <span class="qa-icon">🔔</span>
+  <span class="qa-label">Notifications</span>
+  {% if lawyer_notif_count > 0 %}
+    <span style="
+          position:absolute;top:8px;right:8px;
+          background:var(--red);color:#fff;
+          font-size:9px;font-weight:700;
+          padding:2px 6px;border-radius:10px;
+          line-height:1.4;
+          ">{{ lawyer_notif_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{% url 'lawyer_edit_profile' %}" class="qa-btn">
+        <span class="qa-icon">✏️</span>
+        <span class="qa-label">Edit Profile</span>
+      </a>
+    </div>
+
+    <!-- Appointments + Cases -->
+    <div class="two-col">
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            📅 Pending Appointments
+            {% if pending_count > 0 %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+          </div>
+          <a href="{% url 'lawyer_appointments' %}" class="panel-action">View all →</a>
+        </div>
+        <div class="appt-list">
+          {% if pending_appointments %}
+            {% for appt in pending_appointments %}
+            <div class="appt-item">
+              <div class="appt-avatar">
+                {% if appt.client.profile_photo %}
+                  <img src="{{ appt.client.profile_photo.url }}" alt="">
+                {% else %}
+                  {{ appt.client.username|first|upper }}
+                {% endif %}
+              </div>
+              <div class="appt-info">
+                <div class="appt-name">{{ appt.client.get_full_name|default:appt.client.username }}</div>
+                <div class="appt-meta">📅 <span>{{ appt.visiting_date|date:"d M Y" }}</span>{% if appt.visiting_time %} · {{ appt.visiting_time|time:"h:i A" }}{% endif %}</div>
+                <div class="appt-meta" style="margin-top:2px;">{{ appt.reason|truncatechars:45 }}</div>
+              </div>
+              <div class="appt-actions">
+                <a href="{% url 'accept_appointment' appt.pk %}" class="btn-accept">✓ Accept</a>
+                <a href="{% url 'reject_appointment' appt.pk %}" class="btn-reject">✗ Reject</a>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              <div class="empty-text">No pending appointments</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">⚖️ Active Cases</div>
+          <a href="{% url 'lawyer_all_cases' %}" class="panel-action">View all →</a>
+        </div>
+        <div class="case-list">
+          {% if active_cases %}
+            {% for case in active_cases %}
+            <a href="{% url 'lawyer_case_detail' case.pk %}" class="case-item">
+              <div class="case-icon">⚖️</div>
+              <div class="case-info">
+                <div class="case-title-text">{{ case.case_title }}</div>
+                <div class="case-meta">
+                  {{ case.client.get_full_name|default:case.client.username }} · {{ case.get_case_type_display }}
+                  {% if case.next_hearing_date %} · Next: {{ case.next_hearing_date|date:"d M" }}{% endif %}
+                </div>
+              </div>
+              <span class="status-pill status-{{ case.status }}">{{ case.get_status_display }}</span>
+            </a>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon">⚖️</div>
+              <div class="empty-text">No active cases yet. Accept an appointment to create a case.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  function lawyerSetTheme(t) {
+    document.body.classList.toggle('light-mode', t === 'light');
+    localStorage.setItem('lawyer_theme', t);
+    document.getElementById('lDark').classList.toggle('active',  t === 'dark');
+    document.getElementById('lLight').classList.toggle('active', t === 'light');
+  }
+  document.addEventListener('click', function(e) {
+    const s = document.getElementById('sidebar');
+    if (s && s.classList.contains('open') && !s.contains(e.target)) s.classList.remove('open');
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    lawyerSetTheme(localStorage.getItem('lawyer_theme') || 'dark');
+  });
+</script>
+</body>
+</html>

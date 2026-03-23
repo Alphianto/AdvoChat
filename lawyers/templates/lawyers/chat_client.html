@@ -1,0 +1,377 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat — {{ case.case_title }}</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#5B6CF7; --blue2:#4a5ce5; --blue-lt:#8b96fa;
+    --blue-glow:rgba(91,108,247,0.18); --blue-dim:rgba(91,108,247,0.10);
+    --blue-border:rgba(91,108,247,0.32);
+    --dark:#0e0f1e; --card:#161728; --card2:#1c1e38;
+    --border:rgba(91,108,247,0.28); --border2:rgba(255,255,255,0.08);
+    --text:#eceeff; --muted:rgba(220,225,255,0.55); --muted2:rgba(220,225,255,0.28);
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24;
+    --bubble-me:#2e3acc; --bubble-me-text:#e8eaff;
+    --bubble-other:#1c1e38; --bubble-other-text:rgba(236,238,255,0.92);
+    --cn-h:60px; --cn-slim:64px; --cn-wide:240px;
+  }
+  body.light-mode{
+    --dark:#eef0ff; --card:#ffffff; --card2:#f0f2ff;
+    --border:rgba(91,108,247,0.20); --border2:rgba(0,0,0,0.07);
+    --text:#0e0f1e; --muted:rgba(14,15,30,0.55); --muted2:rgba(14,15,30,0.32);
+    --blue-glow:rgba(91,108,247,0.10); --blue-dim:rgba(91,108,247,0.07);
+    --bubble-me:#4a5cf7; --bubble-me-text:#ffffff;
+    --bubble-other:#e8eaff; --bubble-other-text:#0e0f1e;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);height:100vh;overflow:hidden;}
+
+  /* Entire page is offset by client_nav slim sidebar */
+  .chat-shell{
+    position:fixed; top:var(--cn-h); left:var(--cn-slim);
+    right:0; bottom:0;
+    display:flex; flex-direction:column;
+    transition:left 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  body.sidebar-open .chat-shell{ left:var(--cn-wide); }
+
+  /* ── CHAT TOPBAR ── */
+  .chat-header{
+    background:var(--card); border-bottom:1px solid var(--border2);
+    padding:0 18px; height:56px;
+    display:flex; align-items:center; gap:12px; flex-shrink:0;
+  }
+  .back-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:8px;border:1px solid var(--border2);transition:all 0.18s;flex-shrink:0;}
+  .back-btn:hover{border-color:var(--blue);color:var(--blue-lt);}
+  .ch-avatar{
+    width:40px;height:40px;border-radius:50%;
+    border:2px solid var(--blue);background:var(--blue-glow);
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:700;color:var(--blue-lt);
+    font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;
+  }
+  .ch-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ch-info{flex:1;min-width:0;}
+  .ch-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ch-sub{font-size:11px;color:var(--blue-lt);}
+  .ch-case{font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ch-status{font-size:10px;color:var(--muted);text-align:right;flex-shrink:0;}
+  .ch-status span{color:var(--blue-lt);}
+
+  /* ── MESSAGES ── */
+  .messages-wrap{
+    flex:1;overflow-y:auto;padding:18px 22px;
+    display:flex;flex-direction:column;gap:2px;
+    background:var(--dark);
+    background-image:radial-gradient(rgba(91,108,247,0.04) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  body.light-mode .messages-wrap{
+    background-image:radial-gradient(rgba(91,108,247,0.06) 1px,transparent 1px);
+  }
+
+  /* Date separator */
+  .date-sep{display:flex;align-items:center;gap:10px;margin:14px 0 6px;flex-shrink:0;}
+  .date-sep-line{flex:1;height:1px;background:var(--border2);}
+  .date-sep-text{font-size:10px;color:var(--muted2);background:var(--card);padding:3px 12px;border-radius:20px;border:1px solid var(--border2);white-space:nowrap;}
+
+  /* System alerts */
+  .sys-alert{text-align:center;margin:10px 0;}
+  .sys-alert-inner{display:inline-flex;align-items:center;gap:6px;background:var(--blue-glow);border:1px solid var(--blue-border);border-radius:20px;padding:5px 16px;font-size:11px;color:var(--blue-lt);}
+  .sys-alert-inner.closed{background:rgba(100,116,139,0.10);border-color:rgba(100,116,139,0.2);color:#94a3b8;}
+
+  /* Message bubbles */
+  .msg-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px;}
+  .msg-row.mine{flex-direction:row-reverse;}
+  .msg-avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--blue-glow);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;margin-bottom:2px;}
+  .msg-avatar-sm img{width:100%;height:100%;object-fit:cover;display:block;}
+  .msg-avatar-sm.hidden{visibility:hidden;}
+  .bubble-wrap{display:flex;flex-direction:column;max-width:62%;}
+  .msg-row.mine .bubble-wrap{align-items:flex-end;}
+  .bubble{
+    padding:9px 13px;font-size:13px;line-height:1.55;
+    word-break:break-word;position:relative;border-radius:14px;
+  }
+  .bubble.mine{background:var(--bubble-me);color:var(--bubble-me-text);border-bottom-right-radius:3px;}
+  .bubble.other{background:var(--bubble-other);color:var(--bubble-other-text);border:1px solid var(--border2);border-bottom-left-radius:3px;}
+  .bubble img.chat-img{max-width:220px;border-radius:9px;display:block;cursor:pointer;}
+  .bubble video.chat-vid{max-width:220px;border-radius:9px;display:block;}
+  .bubble audio.chat-aud{width:200px;margin-top:4px;}
+  .bubble-meta{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:9px;color:var(--muted2);}
+  .msg-row.mine .bubble-meta{justify-content:flex-end;}
+  .tick{font-size:10px;}
+  .tick.read{color:#4dd0e1;}
+
+  .empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:40px;}
+  .empty-chat-icon{font-size:38px;opacity:0.3;}
+  .empty-chat-text{font-size:13px;}
+
+  /* ── INPUT AREA ── */
+  .chat-input-area{
+    background:var(--card);border-top:1px solid var(--border2);
+    padding:12px 18px;flex-shrink:0;
+  }
+  .attach-preview{display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;margin-bottom:8px;font-size:12px;color:var(--muted);}
+  .attach-preview.show{display:flex;}
+  .attach-preview-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .attach-remove{cursor:pointer;color:var(--muted);font-size:16px;line-height:1;}
+  .chat-input-wrap{display:flex;align-items:flex-end;gap:8px;}
+  .attach-btn{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--blue-glow);border:1px solid var(--border2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;cursor:pointer;color:var(--blue-lt);flex-shrink:0;
+    transition:all 0.18s;
+  }
+  .attach-btn:hover{background:var(--blue-dim);border-color:var(--blue);}
+  #file-input{display:none;}
+  .msg-input{
+    flex:1;background:var(--card2);border:1.5px solid var(--border2);
+    border-radius:22px;padding:10px 16px;font-size:13px;
+    color:var(--text);font-family:'DM Sans',sans-serif;
+    outline:none;resize:none;max-height:120px;overflow-y:auto;
+    transition:border-color 0.18s;line-height:1.5;
+  }
+  .msg-input::placeholder{color:var(--muted2);}
+  .msg-input:focus{border-color:var(--blue);}
+  body.light-mode .msg-input{background:#f0f2ff;}
+  .send-btn{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--blue);border:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;cursor:pointer;flex-shrink:0;
+    transition:all 0.18s;color:#fff;
+  }
+  .send-btn:hover{background:var(--blue2);transform:scale(1.05);}
+  .send-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+  /* Closed banner */
+  .closed-banner{background:rgba(100,116,139,0.10);border-top:1px solid rgba(100,116,139,0.2);padding:12px 20px;text-align:center;font-size:12px;color:#94a3b8;flex-shrink:0;}
+
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+  @media(max-width:768px){.chat-shell{left:0;top:var(--cn-h);}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/client_nav.html' with active_page='cases' %}
+
+<div class="chat-shell" id="chatShell">
+
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <a href="{% url 'client_case_detail' case.pk %}" class="back-btn">← Case</a>
+    <div class="ch-avatar">
+      {% if other_photo and other_photo.name %}<img src="{{ other_photo.url }}" alt="">{% else %}{{ other_name|first|upper }}{% endif %}
+    </div>
+    <div class="ch-info">
+      <div class="ch-name">{{ other_name }}</div>
+      <div class="ch-sub">Your Lawyer · {{ case.get_case_type_display }}</div>
+      <div class="ch-case">📁 {{ case.case_title }}</div>
+    </div>
+    <div class="ch-status">
+      <div>{{ case.get_status_display }}</div>
+      {% if case.next_hearing_date %}<span>Next: {{ case.next_hearing_date|date:"d M Y" }}</span>{% endif %}
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-wrap" id="messagesWrap">
+
+    <!-- Case accepted system alert -->
+    <div class="sys-alert">
+      <div class="sys-alert-inner">⚖️ Case accepted — secure channel open</div>
+    </div>
+
+    {% if chat_messages %}
+      {% for msg in chat_messages %}
+        {% if forloop.first %}
+        <div class="date-sep">
+          <div class="date-sep-line"></div>
+          <div class="date-sep-text">{{ msg.sent_at|date:"d M Y" }}</div>
+          <div class="date-sep-line"></div>
+        </div>
+        {% endif %}
+
+        <div class="msg-row {% if msg.sender == request.user %}mine{% endif %}" data-id="{{ msg.id }}">
+          <div class="msg-avatar-sm {% if msg.sender == request.user %}hidden{% endif %}">
+            {% if msg.sender == case.lawyer.user and case.lawyer.profile_photo %}
+              <img src="{{ case.lawyer.profile_photo.url }}" alt="">
+            {% elif msg.sender.profile_photo %}
+              <img src="{{ msg.sender.profile_photo.url }}" alt="">
+            {% else %}
+              {{ msg.sender.username|first|upper }}
+            {% endif %}
+          </div>
+          <div class="bubble-wrap">
+            <div class="bubble {% if msg.sender == request.user %}mine{% else %}other{% endif %}">
+              {% if msg.attachment %}
+                {% if msg.is_image %}<img src="{{ msg.attachment.url }}" class="chat-img" onclick="window.open(this.src)">
+                {% elif msg.is_video %}<video src="{{ msg.attachment.url }}" class="chat-vid" controls></video>
+                {% elif msg.is_audio %}<audio src="{{ msg.attachment.url }}" class="chat-aud" controls></audio>
+                {% endif %}
+                {% if msg.content %}<div style="margin-top:5px;">{{ msg.content }}</div>{% endif %}
+              {% else %}
+                {{ msg.content }}
+              {% endif %}
+            </div>
+            <div class="bubble-meta">
+              {{ msg.sent_at|time:"H:i" }}
+              {% if msg.sender == request.user %}
+                <span class="tick {% if msg.is_read %}read{% endif %}">{% if msg.is_read %}✓✓{% else %}✓{% endif %}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+      {% endfor %}
+    {% else %}
+      <div class="empty-chat">
+        <div class="empty-chat-icon">💬</div>
+        <div class="empty-chat-text">No messages yet — start the conversation</div>
+      </div>
+    {% endif %}
+
+    {% if is_closed %}
+    <div class="sys-alert">
+      <div class="sys-alert-inner closed">🔒 Case closed — read only</div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Input area or closed -->
+  {% if not is_closed %}
+  <div class="chat-input-area">
+    <div class="attach-preview" id="attachPreview">
+      <span id="attachName"></span>
+      <span class="attach-preview-name" id="attachFileName"></span>
+      <span class="attach-remove" onclick="removeAttachment()">✕</span>
+    </div>
+    <div class="chat-input-wrap">
+      <label class="attach-btn" for="file-input" title="Attach">📎</label>
+      <input type="file" id="file-input" accept="image/*,video/*,audio/*" onchange="handleFileSelect(this)">
+      <textarea class="msg-input" id="msgInput" placeholder="Message {{ other_name }}…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="closed-banner">🔒 This case is closed. Messages are read-only.</div>
+  {% endif %}
+
+</div>
+
+<script>
+const CASE_PK  = {{ case.pk }};
+const SEND_URL = "{% url 'send_chat_message' case.pk %}";
+const CSRF     = "{{ csrf_token }}";
+const ME_ID    = {{ request.user.pk }};
+
+const wrap    = document.getElementById('messagesWrap');
+const input   = document.getElementById('msgInput');
+const sendBtn = document.getElementById('sendBtn');
+let selectedFile = null;
+wrap.scrollTop = wrap.scrollHeight;
+
+// Sync chat-shell with sidebar state
+document.addEventListener('DOMContentLoaded', function(){
+  const isSidebarOpen = localStorage.getItem('cn_sidebar') === '1';
+  if(isSidebarOpen) document.body.classList.add('sidebar-open');
+});
+// Watch for sidebar toggle
+const origToggle = window.cnToggleSidebar;
+window.cnToggleSidebar = function(){
+  if(origToggle) origToggle();
+  const open = document.getElementById('cnSidebar').classList.contains('open');
+  document.body.classList.toggle('sidebar-open', open);
+};
+
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function handleFileSelect(inp){
+  const file=inp.files[0];if(!file)return;
+  selectedFile=file;
+  const icons={image:'🖼️',video:'🎥',audio:'🎵'};
+  const type=file.type.split('/')[0];
+  document.getElementById('attachName').textContent=icons[type]||'📎';
+  document.getElementById('attachFileName').textContent=file.name;
+  document.getElementById('attachPreview').classList.add('show');
+}
+function removeAttachment(){
+  selectedFile=null;
+  document.getElementById('file-input').value='';
+  document.getElementById('attachPreview').classList.remove('show');
+}
+
+async function sendMessage(){
+  const text=input.value.trim();
+  if(!text&&!selectedFile)return;
+  sendBtn.disabled=true;
+  const fd=new FormData();
+  if(text)fd.append('content',text);
+  if(selectedFile)fd.append('attachment',selectedFile);
+  fd.append('csrfmiddlewaretoken',CSRF);
+  try{
+    const res=await fetch(SEND_URL,{method:'POST',body:fd});
+    const data=await res.json();
+    if(data.id){appendMessage(data);input.value='';input.style.height='auto';removeAttachment();}
+  }catch(e){console.error(e);}
+  sendBtn.disabled=false;
+}
+
+function appendMessage(msg){
+  const lastSep=wrap.querySelector('.date-sep-text:last-of-type');
+  if(!lastSep||lastSep.textContent!==msg.sent_date){
+    const sep=document.createElement('div');
+    sep.className='date-sep';
+    sep.innerHTML=`<div class="date-sep-line"></div><div class="date-sep-text">${msg.sent_date}</div><div class="date-sep-line"></div>`;
+    wrap.appendChild(sep);
+  }
+  // Remove empty state if present
+  const empty=wrap.querySelector('.empty-chat');
+  if(empty)empty.remove();
+
+  const row=document.createElement('div');
+  row.className=`msg-row ${msg.is_mine?'mine':''}`;
+  row.dataset.id=msg.id;
+  let bc='';
+  if(msg.attachment){
+    if(msg.file_type==='image')bc=`<img src="${msg.attachment}" class="chat-img" onclick="window.open(this.src)">`;
+    else if(msg.file_type==='video')bc=`<video src="${msg.attachment}" class="chat-vid" controls></video>`;
+    else if(msg.file_type==='audio')bc=`<audio src="${msg.attachment}" class="chat-aud" controls></audio>`;
+    if(msg.content)bc+=`<div style="margin-top:5px;">${msg.content}</div>`;
+  }else{bc=msg.content;}
+  row.innerHTML=`
+    <div class="msg-avatar-sm ${msg.is_mine?'hidden':''}">
+      ${msg.sender_photo?`<img src="${msg.sender_photo}" alt="">`:(msg.sender_name||'?')[0].toUpperCase()}
+    </div>
+    <div class="bubble-wrap">
+      <div class="bubble ${msg.is_mine?'mine':'other'}">${bc}</div>
+      <div class="bubble-meta">${msg.sent_at}${msg.is_mine?'<span class="tick">✓</span>':''}</div>
+    </div>`;
+  wrap.appendChild(row);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+
+let lastMsgId={{ chat_messages.last.id|default:0 }};
+async function pollMessages(){
+  try{
+    const res=await fetch(`/lawyers/case/${CASE_PK}/chat/poll/?after=${lastMsgId}`);
+    const data=await res.json();
+    if(data.messages&&data.messages.length){
+      data.messages.forEach(m=>{
+        if(m.sender_id!==ME_ID)appendMessage(m);
+        lastMsgId=Math.max(lastMsgId,m.id);
+      });
+    }
+  }catch(e){}
+}
+setInterval(pollMessages,5000);
+</script>
+</body>
+</html>

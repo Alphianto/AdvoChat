@@ -1,0 +1,161 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Lawyers — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.f-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:none;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .18s;}
+.f-btn:hover{border-color:var(--red-border);color:var(--red);}
+.f-btn.active{background:var(--red-glow);border-color:var(--red-border);color:var(--red);}
+.reject-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:center;justify-content:center;}
+.reject-modal.show{display:flex;}
+.rm-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;max-width:480px;width:90%;box-shadow:var(--shadow2);}
+.rm-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.rm-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.rm-inp{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:90px;transition:border-color .18s;}
+.rm-inp:focus{border-color:var(--red-border);}
+.rm-actions{display:flex;gap:10px;margin-top:16px;}
+.rm-cancel{padding:9px 20px;border-radius:10px;border:1.5px solid var(--border);background:none;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all .18s;}
+.rm-cancel:hover{border-color:var(--red-border);color:var(--red);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">⚖️</div>
+    <div>
+      <div class="ph-title">Lawyer Management</div>
+      <div class="ph-sub">Verify, manage and monitor all registered lawyers — {{ lawyers.count }} total</div>
+    </div>
+  </div>
+  <a href="?export=csv" class="ph-btn">⬇️ Export CSV</a>
+</div>
+
+<!-- Stats -->
+<div class="cards-row" style="margin-bottom:18px;">
+  <div class="wcard wc-gold" style="animation-delay:.00s">
+    <div class="wc-ico-wrap wci-gold" style="margin-bottom:10px;">⏳</div>
+    <div class="wc-num">{{ pending_count }}</div>
+    <div class="wc-label">Pending</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.05s">
+    <div class="wc-ico-wrap wci-green" style="margin-bottom:10px;">✅</div>
+    <div class="wc-num">{{ verified_count }}</div>
+    <div class="wc-label">Verified</div>
+  </div>
+  <div class="wcard wc-red" style="animation-delay:.10s">
+    <div class="wc-ico-wrap wci-red" style="margin-bottom:10px;">❌</div>
+    <div class="wc-num">{{ rejected_count }}</div>
+    <div class="wc-label">Rejected</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.15s">
+    <div class="wc-ico-wrap wci-blue" style="margin-bottom:10px;">📋</div>
+    <div class="wc-num">{{ total_cases }}</div>
+    <div class="wc-label">Total Cases</div>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+  <a href="{% url 'admin_lawyers' %}" class="f-btn {% if not status_filter %}active{% endif %}">All</a>
+  <a href="?status=pending"  class="f-btn {% if status_filter == 'pending' %}active{% endif %}">⏳ Pending</a>
+  <a href="?status=verified" class="f-btn {% if status_filter == 'verified' %}active{% endif %}">✅ Verified</a>
+  <a href="?status=rejected" class="f-btn {% if status_filter == 'rejected' %}active{% endif %}">❌ Rejected</a>
+</div>
+
+<!-- Table -->
+<div class="tc">
+  <div class="tc-h">
+    <div class="tc-title">All Lawyers</div>
+    <span style="font-size:11px;color:var(--muted);">{{ lawyers.count }} lawyers</span>
+  </div>
+  <table class="gt">
+    <thead>
+      <tr>
+        <th>Lawyer</th>
+        <th>Bar Council ID</th>
+        <th>Specialization</th>
+        <th>Cases</th>
+        <th>Rating</th>
+        <th>Joined</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lawyer in lawyers %}
+      <tr>
+        <td>
+          <div class="ucell">
+            <div class="dav da{{ forloop.counter|add:0|stringformat:'s'|slice:'-1' }}">
+              {% if lawyer.profile_photo %}<img src="{{ lawyer.profile_photo.url }}" alt="">{% else %}{{ lawyer.full_name|first|upper }}{% endif %}
+            </div>
+            <div>
+              <div class="un">Adv. {{ lawyer.full_name }}</div>
+              <div class="um">@{{ lawyer.user.username }} · {{ lawyer.city }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:11px;color:var(--muted);">{{ lawyer.bar_council_id }}</td>
+        <td><span class="badge b-a">{{ lawyer.get_specialization_display }}</span></td>
+        <td>{{ lawyer.cases.count }}</td>
+        <td>⭐ {{ lawyer.rating|floatformat:1 }}</td>
+        <td style="font-size:11px;color:var(--muted);">{{ lawyer.created_at|date:"d M Y" }}</td>
+        <td>
+          {% if lawyer.is_verified %}
+            <span class="badge b-v">Verified</span>
+          {% elif not lawyer.is_verified and lawyer.user.is_active %}
+            <span class="badge b-p">Pending</span>
+          {% else %}
+            <span class="badge b-r">Rejected</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'admin_lawyer_detail' lawyer.pk %}" class="abtn ab-rv">👁 View</a>
+          {% if not lawyer.is_verified %}
+            <a href="{% url 'admin_verify_lawyer' lawyer.pk %}" class="abtn ab-ok">✓ Verify</a>
+            <button class="abtn ab-rj" onclick="openReject({{ lawyer.pk }}, '{{ lawyer.full_name|escapejs }}')">✗ Reject</button>
+          {% else %}
+            <a href="{% url 'admin_deactivate_lawyer' lawyer.pk %}" class="abtn" style="background:var(--red-glow);color:var(--red);"
+               onclick="return confirm('Deactivate this lawyer?')">Deactivate</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">No lawyers found</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Reject Modal -->
+<div class="reject-modal" id="rejectModal">
+  <div class="rm-box">
+    <div class="rm-title">✗ Reject Lawyer Application</div>
+    <div class="rm-sub">Rejecting: <strong id="rejectName"></strong><br>The lawyer will receive this reason as a notification.</div>
+    <form method="POST" id="rejectForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="reject">
+      <input type="hidden" name="lawyer_pk" id="rejectPk">
+      <textarea class="rm-inp" name="reason" placeholder="Provide a clear reason e.g. Bar Council ID could not be verified. Please reapply with correct documentation." required></textarea>
+      <div class="rm-actions">
+        <button type="submit" class="ph-btn" style="font-size:12px;padding:9px 20px;">✗ Confirm Rejection</button>
+        <button type="button" class="rm-cancel" onclick="closeReject()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function openReject(pk, name){
+  document.getElementById('rejectPk').value = pk;
+  document.getElementById('rejectName').textContent = 'Adv. ' + name;
+  document.getElementById('rejectForm').action = '/admin-panel/lawyer/' + pk + '/reject/';
+  document.getElementById('rejectModal').classList.add('show');
+}
+function closeReject(){document.getElementById('rejectModal').classList.remove('show');}
+window.onclick = function(e){if(e.target.id==='rejectModal')closeReject();}
+{% endblock %}

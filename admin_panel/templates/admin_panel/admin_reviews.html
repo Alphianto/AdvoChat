@@ -1,0 +1,88 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Reviews — AdvoChat Admin{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">⭐</div>
+    <div>
+      <div class="ph-title">Reviews Management</div>
+      <div class="ph-sub">All client feedback and ratings — {{ reviews.count }} total</div>
+    </div>
+  </div>
+</div>
+
+<div class="cards-row" style="margin-bottom:18px;">
+  <div class="wcard wc-gold" style="animation-delay:.00s">
+    <div class="wc-ico-wrap wci-gold" style="margin-bottom:10px;">⭐</div>
+    <div class="wc-num">{{ avg_rating|floatformat:1 }}</div>
+    <div class="wc-label">Platform Avg Rating</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.05s">
+    <div class="wc-ico-wrap wci-green" style="margin-bottom:10px;">✅</div>
+    <div class="wc-num">{{ five_star }}</div>
+    <div class="wc-label">5-Star Reviews</div>
+  </div>
+  <div class="wcard wc-red" style="animation-delay:.10s">
+    <div class="wc-ico-wrap wci-red" style="margin-bottom:10px;">👎</div>
+    <div class="wc-num">{{ low_rating }}</div>
+    <div class="wc-label">Low Ratings (≤2)</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.15s">
+    <div class="wc-ico-wrap wci-blue" style="margin-bottom:10px;">📝</div>
+    <div class="wc-num">{{ reviews.count }}</div>
+    <div class="wc-label">Total Reviews</div>
+  </div>
+</div>
+
+<div class="tc">
+  <div class="tc-h"><div class="tc-title">All Reviews</div></div>
+  <table class="gt">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Lawyer</th>
+        <th>Rating</th>
+        <th>Comment</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for review in reviews %}
+      <tr>
+        <td>
+          <div class="ucell">
+            <div class="dav da2">
+              {% if review.client.profile_photo %}<img src="{{ review.client.profile_photo.url }}" alt="">{% else %}{{ review.client.username|first|upper }}{% endif %}
+            </div>
+            <div>
+              <div class="un">{{ review.client.get_full_name|default:review.client.username }}</div>
+              <div class="um">@{{ review.client.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:11px;">Adv. {{ review.lawyer.full_name }}</td>
+        <td>
+          <span style="color:{% if review.rating >= 4 %}var(--gold){% elif review.rating == 3 %}var(--amber){% else %}var(--red){% endif %};">
+            {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+          </span>
+          <span style="font-size:10px;color:var(--muted);margin-left:4px;">{{ review.rating }}/5</span>
+        </td>
+        <td style="font-size:11px;color:var(--muted);max-width:240px;">{{ review.comment|truncatechars:80|default:"No comment" }}</td>
+        <td style="font-size:11px;color:var(--muted);">{{ review.created_at|date:"d M Y" }}</td>
+        <td>
+          <form method="POST" action="{% url 'admin_delete_review' review.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="abtn ab-rj" onclick="return confirm('Delete this review permanently?')">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">No reviews yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application Submitted — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static 'logo_L.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#00897b;--teal-lt:#4db6ac;}
+  body{font-family:'DM Sans',sans-serif;background:#060f0e;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
+  .box{text-align:center;max-width:480px;padding:48px 40px;background:#0d1e1b;border:1px solid rgba(0,137,123,0.22);border-radius:24px;animation:fadeUp 0.4s ease both;}
+  .logo{width:48px;height:48px;object-fit:contain;margin-bottom:20px;}
+  .icon{font-size:64px;margin-bottom:20px;}
+  h1{font-family:'Cinzel',serif;font-size:24px;margin-bottom:12px;color:#fff;}
+  p{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.75;margin-bottom:24px;}
+  .badge{display:inline-block;padding:8px 20px;border-radius:20px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.25);color:#fde047;font-size:13px;font-weight:600;margin-bottom:28px;}
+  .steps{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;text-align:left;}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(0,137,123,0.12);border-radius:10px;}
+  .step-num{width:24px;height:24px;border-radius:50%;background:rgba(0,137,123,0.2);border:1px solid rgba(0,137,123,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--teal-lt);flex-shrink:0;margin-top:1px;}
+  .step-text{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.5;}
+  .step-text strong{color:#fff;}
+  a.btn{display:inline-block;padding:13px 32px;border-radius:10px;background:var(--teal);color:#fff;text-decoration:none;font-size:14px;font-weight:700;transition:filter 0.18s;}
+  a.btn:hover{filter:brightness(1.1);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+  <div class="box">
+    <img src="{% static 'logo_L.png' %}" alt="AdvoChat" class="logo">
+    <div class="icon">⏳</div>
+    <h1>Application Submitted!</h1>
+    <div class="badge">🔍 Pending Admin Verification</div>
+    <p>Thank you for registering as a lawyer on AdvoChat.<br>Our admin team will review your details.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Bar Council ID verification</strong> — We verify your registration with the Bar Council of India.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Profile review</strong> — Your details, specialization and experience are reviewed.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Access granted</strong> — You'll be able to log in and start accepting appointments within <strong>24 hours</strong>.</div>
+      </div>
+    </div>
+    <a href="/" class="btn">← Back to Home</a>
+  </div>
+</body>
+</html>

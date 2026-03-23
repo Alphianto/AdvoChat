@@ -1,0 +1,119 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Flags — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.flag-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px;animation:fadeUp .4s ease both;position:relative;overflow:hidden;}
+.flag-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--red);}
+.flag-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;}
+.flag-users{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.flag-user{display:flex;align-items:center;gap:8px;}
+.flag-arrow{font-size:14px;color:var(--red);font-weight:700;}
+.flag-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.flag-reason{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;padding:8px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--red);}
+.flag-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.flag-time{font-size:10px;color:var(--muted2);}
+.flag-actions{display:flex;gap:8px;margin-top:14px;}
+.fa-review{padding:7px 16px;border-radius:9px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+.fa-review:hover{background:rgba(22,163,74,.22);}
+.fa-dismiss{padding:7px 16px;border-radius:9px;background:var(--red-glow);color:var(--red);border:1px solid var(--red-border);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+.fa-dismiss:hover{background:rgba(225,29,72,.22);}
+.fa-warn{padding:7px 16px;border-radius:9px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">🚩</div>
+    <div>
+      <div class="ph-title">Flagged Reports</div>
+      <div class="ph-sub">Client-raised concerns about lawyers — {{ open_flags }} open, {{ resolved_flags }} resolved</div>
+    </div>
+  </div>
+</div>
+
+<div class="cards-row" style="margin-bottom:20px;">
+  <div class="wcard wc-red" style="animation-delay:.00s">
+    <div class="wc-ico-wrap wci-red" style="margin-bottom:10px;">🚩</div>
+    <div class="wc-num">{{ open_flags }}</div>
+    <div class="wc-label">Open Flags</div>
+    <div class="wc-sub dn">Needs review</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.05s">
+    <div class="wc-ico-wrap wci-green" style="margin-bottom:10px;">✅</div>
+    <div class="wc-num">{{ resolved_flags }}</div>
+    <div class="wc-label">Resolved</div>
+  </div>
+  <div class="wcard wc-gold" style="animation-delay:.10s">
+    <div class="wc-ico-wrap wci-gold" style="margin-bottom:10px;">⚠️</div>
+    <div class="wc-num">{{ warned_lawyers }}</div>
+    <div class="wc-label">Lawyers Warned</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.15s">
+    <div class="wc-ico-wrap wci-blue" style="margin-bottom:10px;">🚫</div>
+    <div class="wc-num">{{ deactivated_lawyers }}</div>
+    <div class="wc-label">Deactivated</div>
+  </div>
+</div>
+
+{% if flags %}
+  {% for flag in flags %}
+  <div class="flag-card" style="animation-delay:{{ forloop.counter0 }}00ms;">
+    <div class="flag-top">
+      <div>
+        <div class="flag-title">Flag #{{ flag.pk }} — {{ flag.get_reason_display|default:flag.reason }}</div>
+        <div class="flag-users">
+          <div class="flag-user">
+            <div class="dav da2">
+              {% if flag.raised_by.profile_photo %}<img src="{{ flag.raised_by.profile_photo.url }}" alt="">{% else %}{{ flag.raised_by.username|first|upper }}{% endif %}
+            </div>
+            <div class="um">@{{ flag.raised_by.username }}</div>
+          </div>
+          <div class="flag-arrow">→</div>
+          <div class="flag-user">
+            <div class="dav da1">
+              {% if flag.against_lawyer.profile_photo %}<img src="{{ flag.against_lawyer.profile_photo.url }}" alt="">{% else %}{{ flag.against_lawyer.full_name|first|upper }}{% endif %}
+            </div>
+            <div class="um">Adv. {{ flag.against_lawyer.full_name }}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        {% if flag.is_resolved %}
+          <span class="badge b-v">Resolved</span>
+        {% else %}
+          <span class="badge b-r">Open</span>
+        {% endif %}
+        <span class="flag-time">{{ flag.created_at|timesince }} ago</span>
+      </div>
+    </div>
+    {% if flag.detail %}
+    <div class="flag-reason">{{ flag.detail }}</div>
+    {% endif %}
+    {% if not flag.is_resolved %}
+    <div class="flag-actions">
+      <form method="POST" action="{% url 'admin_resolve_flag' flag.pk %}" style="display:inline;">
+        {% csrf_token %}<input type="hidden" name="action" value="warn">
+        <button type="submit" class="fa-warn">⚠️ Warn Lawyer</button>
+      </form>
+      <form method="POST" action="{% url 'admin_resolve_flag' flag.pk %}" style="display:inline;">
+        {% csrf_token %}<input type="hidden" name="action" value="deactivate">
+        <button type="submit" class="fa-review" onclick="return confirm('Deactivate this lawyer?')">🚫 Deactivate Lawyer</button>
+      </form>
+      <form method="POST" action="{% url 'admin_resolve_flag' flag.pk %}" style="display:inline;">
+        {% csrf_token %}<input type="hidden" name="action" value="dismiss">
+        <button type="submit" class="fa-dismiss">Dismiss</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="tc" style="text-align:center;padding:48px;color:var(--muted);">
+    <div style="font-size:40px;margin-bottom:12px;opacity:.3;">🚩</div>
+    <div>No open flags — platform is clean!</div>
+  </div>
+{% endif %}
+{% endblock %}

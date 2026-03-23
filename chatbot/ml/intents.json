@@ -1,0 +1,336 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "Hello", "Hi", "Hey", "Good morning", "Good evening", "Good afternoon",
+        "Namaste", "Hii", "Helo", "Howdy", "Greetings", "What's up",
+        "Hey there", "Hi there", "Good day", "Sup", "Yo", "Hai",
+        "Hello AdvoChat", "Hi AdvoChat", "Start", "Help me",
+        "I need help", "Can you help", "Are you there"
+      ],
+      "responses": [
+        "Hello! I'm AdvoChat, your free AI legal assistant. How can I help you today?",
+        "Hi there! I'm here to answer your legal questions about Indian law. What's on your mind?",
+        "Namaste! I'm AdvoChat. Ask me about FIR, bail, divorce, consumer rights, or any legal matter.",
+        "Hello! Feel free to ask me any legal question — I'm here to help."
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "Bye", "Goodbye", "See you", "Exit", "Quit", "Bye bye",
+        "Thanks bye", "Tata", "Ciao", "I'm done", "That's all",
+        "Nothing more", "No more questions", "I'll leave now",
+        "See you later", "Catch you later", "Signing off", "Done for now"
+      ],
+      "responses": [
+        "Goodbye! Stay informed about your rights. Feel free to return anytime.",
+        "Take care! Justice begins with awareness. Come back if you have more questions.",
+        "Bye! Remember — knowing your rights is the first step to protecting them."
+      ]
+    },
+    {
+      "tag": "thanks",
+      "patterns": [
+        "Thank you", "Thanks", "Great help", "Very helpful", "Appreciate it",
+        "Thanks a lot", "Thank you so much", "That was useful", "Helpful info",
+        "This is useful", "You're great", "Nice answer", "Good answer",
+        "Perfect", "Exactly what I needed", "That helped", "Got it thanks",
+        "Shukriya", "Dhanyawad"
+      ],
+      "responses": [
+        "You're welcome! Stay aware of your legal rights. Feel free to ask anything else.",
+        "Happy to help! Justice begins with awareness.",
+        "Glad I could assist! If you have more questions, I'm always here.",
+        "Of course! Don't hesitate to reach out again."
+      ]
+    },
+    {
+      "tag": "fir",
+      "patterns": [
+        "How to file FIR", "What is FIR", "FIR process", "register a complaint",
+        "police complaint", "first information report", "file a police report",
+        "how do I report a crime", "police refusing to file FIR",
+        "what if police won't take my complaint", "zero FIR", "e-FIR",
+        "FIR online", "where to file FIR", "file FIR against someone",
+        "complaint at police station", "section 154 CrPC", "cognizable offence FIR",
+        "what documents needed for FIR", "FIR copy free", "FIR registration rights",
+        "police not registering complaint", "complaint against theft",
+        "report robbery to police", "how to complain about crime",
+        "can I file FIR online", "FIR for cheating case"
+      ],
+      "responses": [
+        "An FIR (First Information Report) can be filed at your nearest police station for cognizable offences.\n\n**How to file:**\n• Visit the police station with jurisdiction over the crime area\n• Narrate the incident to the SHO (Station House Officer)\n• You're entitled to a **free copy** under Section 154 CrPC\n\n**If police refuse:**\n• Send a written complaint to the Superintendent of Police\n• File a private complaint under Section 156(3) CrPC before a Magistrate\n• File a Zero FIR at any police station if the crime happened elsewhere\n\n⚠️ Consult a lawyer for guidance specific to your case.",
+        "To file an FIR, go to the police station that has jurisdiction over where the crime occurred. You have the right to a free copy of the FIR under Section 154 CrPC. If police refuse, escalate to the SP or file under Section 156(3) CrPC. You can also file a Zero FIR at any station regardless of jurisdiction.",
+        "You can also file an e-FIR online on many state police portals for certain offences. For serious crimes, visit the station directly. Remember — filing a false FIR is a punishable offence under Section 182 IPC."
+      ]
+    },
+    {
+      "tag": "bail",
+      "patterns": [
+        "What is bail", "How to get bail", "bail application", "bail types",
+        "anticipatory bail", "regular bail", "interim bail", "bail denied",
+        "bail rejected", "bail conditions", "how to apply for bail",
+        "bail for bailable offence", "bail for non-bailable offence",
+        "surety for bail", "bail bond", "who grants bail", "sessions court bail",
+        "high court bail", "police station bail", "section 437", "section 438",
+        "section 439 CrPC", "arrested without warrant", "custody rights",
+        "can I get bail", "bail for my husband", "bail application format",
+        "how long can police hold me", "police custody period"
+      ],
+      "responses": [
+        "Bail is temporary release from custody pending trial.\n\n**Types of Bail (CrPC):**\n• **Regular Bail** (Section 437/439) — after arrest, filed in Magistrate/Sessions Court\n• **Anticipatory Bail** (Section 438) — before arrest, filed in Sessions/High Court\n• **Interim Bail** — temporary relief until the regular bail hearing\n• **Default Bail** (Section 167) — if chargesheet not filed within 60/90 days\n\n**Key points:**\n• Bailable offences → police must grant bail\n• Non-bailable offences → court decides based on evidence and circumstances\n• A surety (person who guarantees your presence) is usually required\n\n⚠️ Contact a qualified lawyer immediately after arrest.",
+        "For anticipatory bail (Section 438 CrPC), you must approach the Sessions Court or High Court before arrest. Once granted, police cannot arrest you for that offence without following due process. Carry the order at all times.",
+        "Police can hold you in custody for a maximum of 24 hours before producing you before a Magistrate. The Magistrate can extend remand up to 15 days (judicial custody). After 60 days (serious offences) or 90 days (certain cases), you become eligible for default bail under Section 167(2) CrPC."
+      ]
+    },
+    {
+      "tag": "divorce",
+      "patterns": [
+        "How to get divorce", "divorce process", "mutual consent divorce",
+        "contested divorce", "separation", "marriage dissolution",
+        "divorce in India", "how long does divorce take", "divorce procedure",
+        "one-sided divorce", "divorce without consent", "legal separation",
+        "divorce grounds", "how to file divorce petition", "family court",
+        "divorce lawyer needed", "divorce on grounds of cruelty",
+        "divorce due to adultery", "desertion divorce", "divorce alimony",
+        "maintenance after divorce", "child custody after divorce",
+        "divorce documents required", "Hindu divorce law", "Muslim divorce",
+        "triple talaq", "Christian divorce", "annulment vs divorce",
+        "how to end marriage legally", "divorce with children"
+      ],
+      "responses": [
+        "In India, divorce is governed by personal laws:\n\n**For Hindus/Sikhs/Jains/Buddhists** — Hindu Marriage Act 1955\n**For Muslims** — Muslim Personal Law / Muslim Women Protection Act\n**For Christians** — Indian Divorce Act 1869\n**For others** — Special Marriage Act 1954\n\n**Routes:**\n• **Mutual Consent** (Section 13B HMA) — both agree; 6-month cooling period; simplest route\n• **Contested Divorce** — file on grounds: cruelty, desertion (2+ years), adultery, mental illness\n\n**Process:** File petition → Court notice → Mediation → Hearing → Decree Absolute\n\n⚠️ Hire a family lawyer. Cases often take 1–3 years.",
+        "For mutual consent divorce, both parties file a joint petition in Family Court. After 6 months (cooling period), if both still agree, the court passes a decree. The Supreme Court can waive the cooling period in special circumstances.",
+        "Alimony/maintenance can be claimed under Section 25 HMA or Section 125 CrPC. Child custody is decided based on the best interests of the child. Shared custody is increasingly common in Indian courts."
+      ]
+    },
+    {
+      "tag": "domestic_violence",
+      "patterns": [
+        "domestic violence", "wife beating", "husband abuse", "Protection of Women",
+        "DV Act", "domestic abuse help", "husband hitting me", "physical abuse at home",
+        "my husband beats me", "mental cruelty by husband", "verbal abuse spouse",
+        "in-laws harassment", "dowry harassment", "how to file DV case",
+        "protection order", "restraining order", "how to leave abusive husband",
+        "domestic abuse helpline", "shelter for abused women", "divorce due to abuse",
+        "emotional abuse by partner", "I am being abused", "my wife is being abused",
+        "how to protect myself from violent spouse", "domestic violence complaint",
+        "498A IPC", "dowry demand", "harassment for dowry"
+      ],
+      "responses": [
+        "Under the **Protection of Women from Domestic Violence Act 2005**, you can seek immediate protection.\n\n**Relief available:**\n• **Protection Order** — court order stopping the abuser from contacting or harming you\n• **Residence Order** — right to stay in the shared home even if not the owner\n• **Custody Order** — interim custody of children\n• **Monetary Relief** — maintenance, loss of earnings, medical expenses\n\n**How to file:**\n• Approach a Protection Officer in your district\n• File a complaint at the nearest police station\n• Contact a lawyer or NGO for free legal aid\n\n**Helplines:** Women — **1091** | Domestic Violence — **181** | Police — **100**\n\n⚠️ If you are in immediate danger, call 100 first.",
+        "For dowry harassment, Section 498A IPC (cruelty by husband/in-laws) and Section 304B IPC (dowry death) are applicable. An FIR can be filed at any police station. The offence is cognizable and non-bailable.",
+        "You can approach the nearest Mahila Thana (Women's Police Station) or District Legal Services Authority (DLSA) for free legal assistance. Many states also have Short Stay Homes for women fleeing abuse."
+      ]
+    },
+    {
+      "tag": "consumer_rights",
+      "patterns": [
+        "consumer complaint", "product defect", "cheated by company",
+        "consumer court", "refund denied", "consumer rights", "defective product",
+        "online shopping fraud", "wrong product delivered", "service not delivered",
+        "company not refunding", "how to file consumer complaint", "consumer forum",
+        "consumer protection act", "unfair trade practice", "fake product",
+        "misleading advertisement", "overcharging", "how to complain to consumer court",
+        "national consumer helpline", "online consumer complaint",
+        "company cheated me", "warranty not honoured", "insurance claim rejected",
+        "hospital negligence", "restaurant overcharged", "telecom complaint",
+        "electricity complaint", "bank dispute", "e-commerce refund",
+        "amazon flipkart complaint", "product not as described"
+      ],
+      "responses": [
+        "Under the **Consumer Protection Act 2019**, you can file a complaint for defective goods or deficient services.\n\n**Where to file based on claim amount:**\n• **District Consumer Commission** — up to ₹50 lakh\n• **State Consumer Commission** — ₹50 lakh to ₹2 crore\n• **National Consumer Commission** — above ₹2 crore\n\n**How to file online:** consumerhelpline.gov.in or CONFONET portal\n**National Helpline:** 1800-11-4000 (free)\n\n**No lawyer required** for complaints below ₹5 lakh. You can represent yourself.\n\n⚠️ Keep all bills, receipts, screenshots, and communication as evidence.",
+        "For online shopping fraud (Amazon, Flipkart, etc.), first raise a complaint on the platform. If unresolved in 30 days, file with the consumer forum. The E-Commerce Rules 2020 require platforms to have a grievance officer.",
+        "For insurance claim rejections, first appeal to the Insurance Company's grievance cell. If still unresolved, approach the Insurance Ombudsman (free service) or the consumer forum. IRDAI helpline: 155255."
+      ]
+    },
+    {
+      "tag": "property_dispute",
+      "patterns": [
+        "property dispute", "land dispute", "illegal possession", "property rights",
+        "encroachment", "property fraud", "neighbour encroaching my land",
+        "illegal construction", "trespassing on my land", "property title dispute",
+        "forged property documents", "benami property", "property inheritance dispute",
+        "ancestral property rights", "partition of property", "joint property dispute",
+        "landlord tenant dispute", "eviction notice", "rent dispute",
+        "illegal eviction", "property registration", "sale deed dispute",
+        "khata mutation", "property tax dispute", "boundary dispute",
+        "how to claim my property", "property stuck in litigation",
+        "real estate fraud", "builder not giving possession", "RERA complaint"
+      ],
+      "responses": [
+        "Property disputes can be resolved through civil courts.\n\n**Common remedies:**\n• **Suit for Declaration** — to establish title/ownership\n• **Suit for Injunction** — to stop illegal construction or encroachment\n• **Suit for Possession** — to recover possession of your property\n• **Partition Suit** — to divide joint/ancestral property\n\n**Evidence to gather:** Sale deed, registry, khata, tax receipts, mutation records, survey maps\n\n**First step:** Send a legal notice to the other party via a lawyer — often resolves disputes before going to court.\n\n⚠️ Property disputes can take years. Consider mediation first.",
+        "For builder/developer disputes (flat not delivered, construction delays), file a complaint with **RERA (Real Estate Regulatory Authority)** of your state. RERA orders are faster than civil courts. Website: rera.gov.in",
+        "For benami property transactions (property held in another's name to evade taxes), report to the Income Tax Department under the Prohibition of Benami Property Transactions Act 1988. You can also file a complaint with PMLA enforcement directorate."
+      ]
+    },
+    {
+      "tag": "cyber_crime",
+      "patterns": [
+        "cyber crime", "online fraud", "hacking", "social media abuse",
+        "blackmail online", "cyber stalking", "data theft", "identity theft",
+        "account hacked", "phishing email", "OTP fraud", "UPI fraud",
+        "bank fraud online", "fake call from bank", "sextortion",
+        "morphed photos online", "WhatsApp hacked", "Instagram hacked",
+        "email hacked", "online harassment", "threatening messages online",
+        "revenge porn", "fake profile created", "online scam",
+        "investment fraud online", "crypto scam", "job fraud online",
+        "matrimonial fraud", "KYC fraud", "screen share fraud",
+        "how to report cybercrime", "cyber helpline"
+      ],
+      "responses": [
+        "Report cybercrime immediately through official channels:\n\n**Online:** cybercrime.gov.in (for financial fraud and online crimes)\n**Helpline:** Call **1930** (National Cyber Crime Helpline — 24/7)\n**Police:** File FIR at local police station / Cyber Crime Cell\n\n**For financial fraud:** Call 1930 immediately and report through cybercrime.gov.in to freeze the transaction\n\n**Laws applicable:**\n• IT Act 2000 — hacking, data theft, offensive content\n• IPC Section 66A-67 — online abuse, obscene content\n• IPC Section 354D — cyber stalking\n\n⚠️ Preserve all evidence: screenshots, URLs, phone numbers, transaction IDs before reporting.",
+        "For UPI/bank fraud, call your bank's helpline immediately to block the transaction. Then call 1930 within the golden hour — this activates a system to freeze the fraudulent account before money is withdrawn.",
+        "For sextortion or morphed images, report at cybercrime.gov.in under the 'Women and Child' category. The portal is confidential. Also report to the platform (Facebook, Instagram) for immediate content removal."
+      ]
+    },
+    {
+      "tag": "labour_rights",
+      "patterns": [
+        "employee rights", "wrongful termination", "salary not paid",
+        "labour law", "workplace harassment", "unfair dismissal",
+        "fired without notice", "no notice period served", "salary withheld",
+        "PF not deposited", "ESI not given", "gratuity not paid",
+        "overtime not paid", "leave encashment denied", "sexual harassment at work",
+        "POSH Act", "hostile work environment", "illegal deduction from salary",
+        "contract worker rights", "notice period dispute", "employment bond",
+        "how to file labour complaint", "labour court", "labour commissioner",
+        "industrial tribunal", "retrenchment compensation", "layoff rights",
+        "minimum wage not paid", "maternity benefit denied", "work from home rights"
+      ],
+      "responses": [
+        "Indian labour law protects workers across sectors.\n\n**For salary disputes:**\n• File a complaint with the **Labour Commissioner** of your district\n• Approach the **Labour Court** under Industrial Disputes Act 1947\n• Also file under **Payment of Wages Act 1936**\n\n**For wrongful termination:**\n• Notice period must be given (usually 30-90 days as per contract)\n• Retrenchment compensation = 15 days' salary per year of service\n\n**For PF/ESI issues:**\n• PF: Raise complaint on **epfindia.gov.in** or call 1800-118-005\n• ESI: Approach the nearest ESIC office\n\n**Gratuity:** Payable after 5 years of continuous service under Payment of Gratuity Act 1972.\n\n⚠️ Consult a labour lawyer before taking legal action.",
+        "For sexual harassment at workplace (POSH Act 2013), file a complaint with your company's Internal Complaints Committee (ICC). If the company has no ICC, approach the Local Complaints Committee (LCC) at the District level. The employer is legally required to have an ICC if there are 10+ employees.",
+        "Under the Maternity Benefit Act 1961 (amended 2017), women are entitled to 26 weeks of paid maternity leave. Denial of this is a punishable offence. File a complaint with the Labour Department or approach a court for injunction."
+      ]
+    },
+    {
+      "tag": "right_to_information",
+      "patterns": [
+        "RTI", "right to information", "how to file RTI", "government information",
+        "RTI application", "RTI format", "RTI fee", "RTI reply time",
+        "RTI appeal", "first appeal RTI", "second appeal RTI", "rejected RTI",
+        "RTI for government documents", "RTI on public servant",
+        "can I file RTI online", "RTI Act 2005", "PIO public information officer",
+        "what information can I get through RTI", "RTI for ration card",
+        "RTI for government scheme", "RTI against municipality",
+        "information not given under RTI", "RTI portal India"
+      ],
+      "responses": [
+        "Under the **RTI Act 2005**, any citizen can request information from public authorities.\n\n**How to file:**\n• Write an application to the **Public Information Officer (PIO)** of the relevant department\n• Pay a fee of **₹10** (BPL card holders: free) by IPO/DD/court fee stamp\n• Online filing at **rtionline.gov.in** (Central Govt departments)\n\n**Response time:** 30 days (48 hours if life/liberty is involved)\n\n**If no reply or unsatisfied:**\n1. **First Appeal** — to the First Appellate Authority (within 30 days of deadline)\n2. **Second Appeal** — to the Information Commission (Central/State)\n\n**What you can get:** Government decisions, files, contracts, scheme benefits, inspection reports\n\n⚠️ You don't need to give a reason for your RTI request.",
+        "For state government departments, file RTI with the State Public Information Officer. Most states have online portals too. The response deadline is 30 days, or 35 days if forwarded to another department.",
+        "If a government servant delays or denies information without valid reason, they can be penalised ₹250/day up to ₹25,000 under Section 20 of the RTI Act. The Information Commissioner can order penalty on complaint."
+      ]
+    },
+    {
+      "tag": "legal_aid",
+      "patterns": [
+        "free legal help", "legal aid", "cannot afford lawyer", "free lawyer",
+        "NALSA", "legal assistance", "poor cannot pay lawyer", "free legal service",
+        "DLSA", "legal services authority", "pro bono lawyer", "free legal advice",
+        "who is eligible for legal aid", "legal aid for women", "legal aid for SC ST",
+        "legal aid helpline", "free court representation", "SLSA",
+        "lok adalat", "what is lok adalat", "free dispute resolution",
+        "legal aid for disabled", "legal aid for child", "free bail application"
+      ],
+      "responses": [
+        "Free legal aid is available under the **Legal Services Authorities Act 1987**.\n\n**Who is eligible:**\n• Economically weaker sections (income below prescribed limit)\n• SC/ST communities\n• Women and children\n• Persons with disabilities\n• Victims of trafficking\n• Industrial workmen\n• Persons in custody\n\n**How to access:**\n• Visit your **District Legal Services Authority (DLSA)**\n• Call National Helpline: **15100** (free)\n• NALSA website: nalsa.gov.in\n\n**Lok Adalat:** Free alternative dispute resolution. Awards are final and binding. Covers motor accident, labour, matrimonial, and bank recovery cases.\n\n⚠️ Free legal aid covers all stages — from filing to final hearing.",
+        "NALSA (National Legal Services Authority) operates through State LSAs and District LSAs across India. They provide free representation, free advice, free mediation, and free Lok Adalat services. You can also contact your nearest High Court Legal Services Committee.",
+        "Lok Adalats are held monthly at the district level. They are excellent for settling motor accident claims, cheque bounce cases, matrimonial disputes (except divorce), and electricity/telephone disputes. Awards are final and cannot be appealed in regular courts."
+      ]
+    },
+    {
+      "tag": "lawyer_referral",
+      "patterns": [
+        "need a lawyer", "consult lawyer", "find lawyer", "book appointment",
+        "talk to advocate", "legal consultation", "hire a lawyer",
+        "need legal advice", "looking for advocate", "connect me with lawyer",
+        "lawyer for property case", "criminal lawyer", "family lawyer",
+        "divorce lawyer", "labour lawyer", "find good advocate",
+        "how to hire lawyer", "lawyer fees", "affordable lawyer",
+        "online lawyer consultation", "verified lawyer", "best lawyer near me"
+      ],
+      "responses": [
+        "You can find a verified lawyer on our platform! Visit the **'Find a Lawyer'** section to:\n• Search by specialization (Criminal, Family, Civil, Labour, etc.)\n• Filter by city/location\n• View ratings and fees\n• Book an appointment directly\n\nAll lawyers on AdvoChat are verified advocates registered with Bar Councils.",
+        "Looking for a specific type of lawyer? Here are common specializations:\n• **Criminal Law** — FIR, bail, trial defence\n• **Family Law** — divorce, custody, maintenance\n• **Civil Law** — property, contracts, injunctions\n• **Labour Law** — employment disputes, compensation\n• **Consumer Law** — product defects, service complaints\n\nVisit 'Find a Lawyer' to connect with the right advocate.",
+        "For free legal assistance, you can also contact your District Legal Services Authority (DLSA) — call 15100. For private consultation, use the 'Find a Lawyer' section on our platform."
+      ]
+    },
+    {
+      "tag": "disclaimer",
+      "patterns": [
+        "are you a lawyer", "is this legal advice", "can I trust this",
+        "official advice", "are you real lawyer", "should I trust AI for legal",
+        "is AdvoChat a lawyer", "do you give legal advice",
+        "can I use this in court", "is this admissible", "verified information",
+        "how accurate are you", "can I rely on this"
+      ],
+      "responses": [
+        "I'm AdvoChat — an AI assistant providing general legal information based on Indian law. I am **NOT** a lawyer and this is **NOT** professional legal advice.\n\nFor specific legal matters, always consult a qualified advocate. Use the 'Find a Lawyer' section on our platform to connect with verified lawyers.",
+        "While I try to provide accurate, up-to-date information about Indian law, laws change and every case is unique. Always verify with a qualified lawyer before taking legal action. I'm best used as a starting point to understand your rights."
+      ]
+    },
+    {
+      "tag": "arrest_rights",
+      "patterns": [
+        "rights when arrested", "what are my rights if arrested",
+        "can police arrest without warrant", "illegal arrest",
+        "D.K. Basu guidelines", "rights during arrest", "police brutality",
+        "police torture", "arrested without reason", "wrongful arrest",
+        "can police search without warrant", "section 41 CrPC", "warrant arrest",
+        "summons vs warrant", "production warrant", "rights in police custody",
+        "how long can police detain me", "right to lawyer after arrest"
+      ],
+      "responses": [
+        "Your rights during arrest (D.K. Basu Guidelines + CrPC):\n\n• **Right to know grounds of arrest** — police must inform you why you are being arrested\n• **Right to inform family/friend** — police must inform one person of your arrest and place of custody\n• **Right to a lawyer** — you can meet an advocate of your choice\n• **Right to medical examination** — you can request a doctor at the time of arrest\n• **Must be produced before Magistrate within 24 hours**\n• **Cannot be arrested without warrant** for non-cognizable offences\n• **Right to remain silent** — you don't have to answer questions that incriminate you\n\n⚠️ If rights are violated, file a habeas corpus petition in the High Court.",
+        "Police can make a warrantless arrest only for cognizable offences (serious crimes like murder, rape, robbery). For non-cognizable offences, they need a Magistrate's warrant. Under Section 41 CrPC, police must record written reasons before arrest even for cognizable offences."
+      ]
+    },
+    {
+      "tag": "writ_petition",
+      "patterns": [
+        "writ petition", "habeas corpus", "mandamus", "certiorari",
+        "prohibition writ", "quo warranto", "fundamental rights violation",
+        "high court petition", "supreme court petition", "PIL",
+        "public interest litigation", "how to file PIL", "constitutional remedy",
+        "article 32", "article 226", "enforcement of rights",
+        "government action unconstitutional", "how to challenge government order",
+        "how to file in high court"
+      ],
+      "responses": [
+        "Writs are constitutional remedies to enforce fundamental rights.\n\n**Types of Writs:**\n• **Habeas Corpus** — 'produce the body'; challenges illegal detention\n• **Mandamus** — directs a government authority to do its legal duty\n• **Certiorari** — quashes an illegal order by a lower court/authority\n• **Prohibition** — prevents a lower court from exceeding its jurisdiction\n• **Quo Warranto** — challenges a person's authority to hold public office\n\n**Where to file:**\n• **Article 32** — directly in Supreme Court for fundamental rights\n• **Article 226** — in High Court for fundamental and other legal rights\n\n**PIL (Public Interest Litigation):** Any citizen can file in the High Court or Supreme Court for issues of public concern. Filing fee is nominal (₹50 in many High Courts).\n\n⚠️ Writ jurisdiction requires a lawyer. Contact a constitutional law advocate.",
+        "A Habeas Corpus petition is the fastest remedy for wrongful detention or arrest. You or any person on your behalf can file it in the High Court. The court can order immediate release pending hearing."
+      ]
+    },
+    {
+      "tag": "land_acquisition",
+      "patterns": [
+        "government taking my land", "land acquisition", "compulsory acquisition",
+        "compensation for land", "Right to Fair Compensation Act",
+        "RFCTLARR Act", "land acquired for highway", "land acquired for project",
+        "how much compensation for land", "market value compensation",
+        "SIA social impact assessment", "resettlement and rehabilitation",
+        "how to challenge land acquisition", "land acquisition objection",
+        "what is consent in land acquisition"
+      ],
+      "responses": [
+        "Under the **Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act 2013 (RFCTLARR):**\n\n**Compensation = Market Value + Solatium (100%) + Multiplier**\n• Urban land: 1x market value + 100% solatium = 2x market value\n• Rural land: up to 2x market value + 100% solatium = up to 4x market value\n\n**Your rights:**\n• 70-80% consent required if land is for private companies/PPP\n• Social Impact Assessment (SIA) must be conducted\n• You must be notified and heard before acquisition\n• Objections can be filed during the Section 15 inquiry\n\n**Challenge in court:** If you feel compensation is inadequate, file a reference petition in the Land Acquisition Reference Court.\n\n⚠️ Hire a land acquisition specialist lawyer for best results."
+      ]
+    },
+    {
+      "tag": "cheque_bounce",
+      "patterns": [
+        "cheque bounce", "dishonoured cheque", "cheque returned", "NI Act",
+        "section 138", "cheque bounce case", "how to file cheque bounce case",
+        "legal notice for cheque bounce", "cheque bounce notice period",
+        "cheque bounce court procedure", "criminal complaint cheque bounce",
+        "money recovery cheque", "insufficient funds cheque"
+      ],
+      "responses": [
+        "A bounced cheque is a criminal offence under **Section 138 of the Negotiable Instruments Act 1881**.\n\n**Procedure:**\n1. Receive the bank memo of dishonour\n2. Send a **legal notice** to the drawer within 30 days of dishonour\n3. If payment not received within 15 days of notice, file complaint in **Magistrate Court** within 30 days\n\n**Punishment:** Up to 2 years imprisonment + fine up to twice the cheque amount\n\n**Time limit:** Strictly follow all three deadlines — missing any one will make the case invalid.\n\n⚠️ Hire a lawyer to send the legal notice — the wording is critical for the case."
+      ]
+    }
+  ]
+}

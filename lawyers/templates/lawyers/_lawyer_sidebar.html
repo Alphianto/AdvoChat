@@ -1,0 +1,79 @@
+{% load static %}
+{% comment %}
+  Reusable lawyer sidebar include.
+  Usage: include 'lawyers/_lawyer_sidebar.html' with active_page='dashboard'
+  active_page values: dashboard | appointments | cases | notifications | profile | edit_profile
+  Context needed: lawyer, pending_count, active_count, lawyer_notif_count
+{% endcomment %}
+<aside class="sidebar" id="sidebar">
+
+  <a href="{% url 'home' %}" class="sidebar-brand">
+    <img src="{% static 'logo_L.png' %}" alt="AdvoChat">
+    <div>
+      <div class="brand-text-name">AdvoChat</div>
+      <div class="brand-text-sub">Lawyer Portal</div>
+    </div>
+  </a>
+
+  <div class="sidebar-profile">
+    <div class="sp-wrap">
+      <div class="sp-avatar">
+        {% if lawyer.profile_photo %}
+          <img src="{{ lawyer.profile_photo.url }}" alt="{{ lawyer.full_name }}">
+        {% else %}
+          {{ lawyer.full_name|first|upper }}
+        {% endif %}
+      </div>
+      <div class="sp-info">
+        <div class="sp-name">{{ lawyer.full_name }}</div>
+        {% if lawyer.is_verified %}
+          <div class="verified-chip">✓ Verified</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <div class="nav-group-label">Main</div>
+    <a href="{% url 'lawyer_dashboard' %}"
+       class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-group-label">Cases</div>
+    <a href="{% url 'lawyer_appointments' %}"
+       class="nav-item {% if active_page == 'appointments' %}active{% endif %}">
+      <span class="nav-icon">📅</span> Appointments
+      {% if pending_count %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'lawyer_all_cases' %}"
+       class="nav-item {% if active_page == 'cases' %}active{% endif %}">
+      <span class="nav-icon">⚖️</span> All Cases
+      {% if active_count %}<span class="nav-badge teal">{{ active_count }}</span>{% endif %}
+    </a>
+
+    <div class="nav-group-label">Communication</div>
+    <a href="{% url 'inbox' %}"
+       class="nav-item {% if active_page == 'notifications' %}active{% endif %}">
+      <span class="nav-icon">🔔</span> Notifications
+      {% if lawyer_notif_count > 0 %}<span class="nav-badge">{{ lawyer_notif_count }}</span>{% endif %}
+    </a>
+
+    <div class="nav-group-label">Account</div>
+    <a href="{% url 'lawyer_profile_own' %}"
+       class="nav-item {% if active_page == 'profile' %}active{% endif %}">
+      <span class="nav-icon">👤</span> My Profile
+    </a>
+    <a href="{% url 'lawyer_edit_profile' %}"
+       class="nav-item {% if active_page == 'edit_profile' %}active{% endif %}">
+      <span class="nav-icon">✏️</span> Edit Profile
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="logout-btn"><span>🚪</span> Sign Out</a>
+  </div>
+
+</aside>

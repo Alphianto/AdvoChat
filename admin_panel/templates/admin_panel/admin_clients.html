@@ -1,0 +1,117 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+{% block title %}Clients — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.f-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:none;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .18s;}
+.f-btn:hover{border-color:var(--red-border);color:var(--red);}
+.f-btn.active{background:var(--red-glow);border-color:var(--red-border);color:var(--red);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+  <div class="ph-l">
+    <div class="ph-ico">👤</div>
+    <div>
+      <div class="ph-title">Client Management</div>
+      <div class="ph-sub">All registered clients — {{ clients.count }} total</div>
+    </div>
+  </div>
+  <a href="?export=csv" class="ph-btn">⬇️ Export CSV</a>
+</div>
+
+<div class="cards-row" style="margin-bottom:18px;">
+  <div class="wcard wc-red" style="animation-delay:.00s">
+    <div class="wc-ico-wrap wci-red" style="margin-bottom:10px;">👥</div>
+    <div class="wc-num">{{ total_clients }}</div>
+    <div class="wc-label">Total Clients</div>
+  </div>
+  <div class="wcard wc-green" style="animation-delay:.05s">
+    <div class="wc-ico-wrap wci-green" style="margin-bottom:10px;">✅</div>
+    <div class="wc-num">{{ active_clients }}</div>
+    <div class="wc-label">Active</div>
+  </div>
+  <div class="wcard wc-gold" style="animation-delay:.10s">
+    <div class="wc-ico-wrap wci-gold" style="margin-bottom:10px;">📅</div>
+    <div class="wc-num">{{ new_this_month }}</div>
+    <div class="wc-label">New This Month</div>
+  </div>
+  <div class="wcard wc-blue" style="animation-delay:.15s">
+    <div class="wc-ico-wrap wci-blue" style="margin-bottom:10px;">⚖️</div>
+    <div class="wc-num">{{ clients_with_cases }}</div>
+    <div class="wc-label">With Active Cases</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <a href="{% url 'admin_clients' %}" class="f-btn {% if not search %}active{% endif %}">All Clients</a>
+</div>
+
+<div class="tc">
+  <div class="tc-h">
+    <div class="tc-title">All Clients</div>
+    <form method="get" style="display:flex;gap:8px;align-items:center;">
+      <input type="text" name="q" value="{{ search|default:'' }}" placeholder="Search name or username..."
+        style="padding:6px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;outline:none;width:200px;">
+      <button type="submit" style="padding:6px 14px;border-radius:9px;background:var(--red-glow);color:var(--red);border:1px solid var(--red-border);font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;">Search</button>
+    </form>
+  </div>
+  <table class="gt">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Cases</th>
+        <th>Appointments</th>
+        <th>Joined</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+      <tr>
+        <td>
+          <div class="ucell">
+            <div class="dav da{{ forloop.counter|add:1|stringformat:'s'|slice:'-1' }}">
+              {% if client.profile_photo %}<img src="{{ client.profile_photo.url }}" alt="">{% else %}{{ client.username|first|upper }}{% endif %}
+            </div>
+            <div>
+              <div class="un">{{ client.get_full_name|default:client.username }}</div>
+              <div class="um">@{{ client.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:11px;color:var(--muted);">{{ client.email }}</td>
+        <td style="font-size:11px;color:var(--muted);">{{ client.phone|default:"—" }}</td>
+        <td>{{ client.cases.count }}</td>
+        <td>{{ client.appointments.count }}</td>
+        <td style="font-size:11px;color:var(--muted);">{{ client.date_joined|date:"d M Y" }}</td>
+        <td>
+          {% if client.is_active %}
+            <span class="badge b-v">Active</span>
+          {% else %}
+            <span class="badge b-r">Banned</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'admin_client_detail' client.pk %}" class="abtn ab-ok">View</a>
+          {% if client.is_active %}
+            <a href="{% url 'admin_ban_client' client.pk %}" class="abtn ab-rj"
+               onclick="return confirm('Ban {{ client.username }}? This will disable their account.')">Ban</a>
+          {% else %}
+            <a href="{% url 'admin_unban_client' client.pk %}" class="abtn ab-rv">Unban</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">No clients found{% if search %} for "{{ search }}"{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends 'admin_panel/_admin_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — AdvoChat Admin{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.stat-strip{display:flex;align-items:center;gap:28px;padding:14px 0 18px;border-bottom:1px solid var(--border);margin-bottom:24px;flex-wrap:wrap;}
+.ss-item{display:flex;align-items:center;gap:8px;}
+.ss-ico{font-size:14px;color:var(--muted);}
+.ss-val{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);}
+.ss-lbl{font-size:11px;color:var(--muted);margin-top:1px;}
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-bottom:24px;}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.ccrd{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+.ccrd-top{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px 10px;}
+.ccrd-title{font-size:13px;font-weight:700;color:var(--text);}
+.ccrd-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.ccrd-body{padding:0 14px 16px;position:relative;height:188px;}
+.leg-d{width:9px;height:9px;border-radius:50%;}
+.leg-t{font-size:10px;color:var(--muted);}
+.act-panel{display:flex;flex-direction:column;gap:12px;}
+.mini-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);transition:transform .2s;}
+.mc:hover{transform:translateY(-2px);}
+.mc-ico{font-size:24px;margin-bottom:10px;}
+.mc-val{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);}
+.mc-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+.mc-sub{font-size:10px;margin-top:5px;}
+.act-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+.act-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.act-item:last-child{border-bottom:none;}
+.act-item:hover{background:var(--red-glow);}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.act-body{flex:1;min-width:0;}
+.act-t{font-size:12px;font-weight:600;color:var(--text);}
+.act-s{font-size:10px;color:var(--muted);}
+.act-time{font-size:10px;color:var(--muted2);white-space:nowrap;}
+@media(max-width:1100px){.charts-row,.two-col{grid-template-columns:1fr;}}
+@media(max-width:768px){.mini-pair{grid-template-columns:1fr 1fr;}.stat-strip{gap:16px;}.ss-val{font-size:18px;}}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Quick stat strip -->
+<div class="stat-strip">
+  <div class="ss-item"><span class="ss-ico">👥</span><div><div class="ss-val">{{ total_users }}</div><div class="ss-lbl">Users</div></div></div>
+  <div class="ss-item"><span class="ss-ico">⚖️</span><div><div class="ss-val">{{ total_lawyers }}</div><div class="ss-lbl">Lawyers</div></div></div>
+  <div class="ss-item"><span class="ss-ico">📁</span><div><div class="ss-val">{{ active_cases }}</div><div class="ss-lbl">Active Cases</div></div></div>
+  <div class="ss-item"><span class="ss-ico">⏳</span><div><div class="ss-val" style="color:var(--red);">{{ pending_lawyers_count }}</div><div class="ss-lbl">Pending Verify</div></div></div>
+  <div class="ss-item"><span class="ss-ico">💬</span><div><div class="ss-val">{{ ai_chats_today }}</div><div class="ss-lbl">AI Chats</div></div></div>
+  <div style="margin-left:auto;">
+    <a href="{% url 'admin_reports' %}" class="ph-btn">⬇️ Export Report</a>
+  </div>
+</div>
+
+<!-- Wowow stat cards -->
+<div class="cards-row">
+  <div class="wcard wc-red" style="animation-delay:.00s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-red">👥</div>
+      <svg class="wc-ring" viewBox="0 0 48 48">
+        <circle class="rt" cx="24" cy="24" r="18"/>
+        <circle class="rf" cx="24" cy="24" r="18" stroke="#e11d48" stroke-dasharray="80 33" transform="rotate(-90 24 24)"/>
+        <text x="24" y="28" text-anchor="middle" class="rl" fill="#e11d48">+{{ user_growth }}%</text>
+      </svg>
+    </div>
+    <div class="wc-num">{{ total_users }}</div>
+    <div class="wc-label">Total Users</div>
+    <div class="wc-sub up">↑ +{{ new_users_week }} registered this week</div>
+  </div>
+
+  <div class="wcard wc-gold" style="animation-delay:.06s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-gold">⏳</div>
+      <svg class="wc-ring" viewBox="0 0 48 48">
+        <circle class="rt" cx="24" cy="24" r="18"/>
+        <circle class="rf" cx="24" cy="24" r="18" stroke="#d97706" stroke-dasharray="20 93" transform="rotate(-90 24 24)"/>
+        <text x="24" y="28" text-anchor="middle" class="rl" fill="#d97706">{{ pending_lawyers_count }}</text>
+      </svg>
+    </div>
+    <div class="wc-num">{{ pending_lawyers_count }}</div>
+    <div class="wc-label">Pending Lawyers</div>
+    <div class="wc-sub warn">⚠ Awaiting your review</div>
+  </div>
+
+  <div class="wcard wc-green" style="animation-delay:.12s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-green">⚖️</div>
+      <svg class="wc-ring" viewBox="0 0 48 48">
+        <circle class="rt" cx="24" cy="24" r="18"/>
+        <circle class="rf" cx="24" cy="24" r="18" stroke="#16a34a" stroke-dasharray="65 48" transform="rotate(-90 24 24)"/>
+        <text x="24" y="28" text-anchor="middle" class="rl" fill="#16a34a">{{ active_cases }}</text>
+      </svg>
+    </div>
+    <div class="wc-num">{{ active_cases }}</div>
+    <div class="wc-label">Active Cases</div>
+    <div class="wc-sub up">↑ +{{ new_cases_today }} opened today</div>
+  </div>
+
+  <div class="wcard wc-blue" style="animation-delay:.18s">
+    <div class="wc-top">
+      <div class="wc-ico-wrap wci-purp">💬</div>
+      <svg class="wc-ring" viewBox="0 0 48 48">
+        <circle class="rt" cx="24" cy="24" r="18"/>
+        <circle class="rf" cx="24" cy="24" r="18" stroke="#7c3aed" stroke-dasharray="88 25" transform="rotate(-90 24 24)"/>
+        <text x="24" y="28" text-anchor="middle" class="rl" fill="#7c3aed">{{ ai_accuracy }}%</text>
+      </svg>
+    </div>
+    <div class="wc-num">{{ ai_chats_today }}</div>
+    <div class="wc-label">AI Chats Today</div>
+    <div class="wc-sub up">↑ AI accuracy {{ ai_accuracy }}%</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">📅 Appointments — This Week</div><div class="ccrd-sub">Daily bookings vs accepted</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="leg-d" style="background:#e11d48;"></span><span class="leg-t">Bookings</span>
+        <span class="leg-d" style="background:#fbbf24;margin-left:6px;"></span><span class="leg-t">Accepted</span>
+      </div>
+    </div>
+    <div class="ccrd-body"><canvas id="cLine"></canvas></div>
+  </div>
+  <div class="ccrd">
+    <div class="ccrd-top">
+      <div><div class="ccrd-title">⚖️ Cases by Specialization</div><div class="ccrd-sub">Active cases breakdown</div></div>
+    </div>
+    <div class="ccrd-body"><canvas id="cBar"></canvas></div>
+  </div>
+</div>
+
+<!-- Table + Activity -->
+<div class="two-col">
+  <div class="tc">
+    <div class="tc-h">
+      <div class="tc-title">⏳ Pending Lawyer Verifications</div>
+      <a href="{% url 'admin_lawyers' %}" class="tc-act">View all →</a>
+    </div>
+    <table class="gt">
+      <thead><tr><th>Lawyer</th><th>Specialization</th><th>Applied</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for lawyer in pending_lawyers %}
+        <tr>
+          <td>
+            <div class="ucell">
+              <div class="dav da{{ forloop.counter|add:0|divisibleby:5|yesno:'5,4,3,2,1' }}">
+                {% if lawyer.profile_photo %}<img src="{{ lawyer.profile_photo.url }}" alt="">{% else %}{{ lawyer.full_name|first|upper }}{% endif %}
+              </div>
+              <div>
+                <div class="un">Adv. {{ lawyer.full_name }}</div>
+                <div class="um">@{{ lawyer.user.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge b-a">{{ lawyer.get_specialization_display }}</span></td>
+          <td style="font-size:11px;color:var(--muted);">{{ lawyer.created_at|timesince }} ago</td>
+          <td>
+            <a href="{% url 'admin_verify_lawyer' lawyer.pk %}" class="abtn ab-ok">✓ Verify</a>
+            <a href="{% url 'admin_reject_lawyer' lawyer.pk %}" class="abtn ab-rj">✗</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">✅ No pending verifications</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="act-panel">
+    <div class="mini-pair">
+      <div class="mc"><div class="mc-ico">✅</div><div class="mc-val">{{ verified_lawyers }}</div><div class="mc-lbl">Verified Lawyers</div><div class="mc-sub up">Active on platform</div></div>
+      <div class="mc"><div class="mc-ico">🚩</div><div class="mc-val" style="color:var(--red);">{{ open_flags_count }}</div><div class="mc-lbl">Open Flags</div><div class="mc-sub dn">Needs review</div></div>
+    </div>
+    <div class="act-card">
+      <div class="tc-h" style="padding:12px 16px;"><div class="tc-title">⚡ Recent Activity</div></div>
+      {% for log in recent_activity %}
+      <div class="act-item">
+        <div class="act-dot" style="background:
+          {% if log.type == 'approved' %}var(--green)
+          {% elif log.type == 'flag' %}var(--red)
+          {% elif log.type == 'appointment' %}var(--gold-lt)
+          {% else %}var(--blue){% endif %};"></div>
+        <div class="act-body">
+          <div class="act-t">{{ log.title }}</div>
+          <div class="act-s">{{ log.detail }}</div>
+        </div>
+        <div class="act-time">{{ log.time }}</div>
+      </div>
+      {% empty %}
+      <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">No recent activity</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function cOpts(){
+  const t=document.documentElement.getAttribute('data-theme');
+  const g=t==='dark'?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+  const tx=t==='dark'?'rgba(240,240,255,0.45)':'rgba(26,26,46,0.45)';
+  return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:tx,font:{size:10}},grid:{color:g}},y:{ticks:{color:tx,font:{size:10}},grid:{color:g}}}};
+}
+
+const apptData = {{ appt_week_data|safe }};
+const caseData = {{ case_spec_data|safe }};
+
+const cLine=document.getElementById('cLine');
+if(cLine){
+  const o=cOpts(); o.plugins.legend={display:true,labels:{color:'rgba(26,26,46,0.45)',font:{size:10},boxWidth:8}};
+  new Chart(cLine,{type:'line',data:{
+    labels:apptData.labels,
+    datasets:[
+      {label:'Bookings',data:apptData.bookings,borderColor:'#e11d48',backgroundColor:'rgba(225,29,72,0.08)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#e11d48'},
+      {label:'Accepted',data:apptData.accepted,borderColor:'#fbbf24',backgroundColor:'rgba(251,191,36,0.06)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#fbbf24'}
+    ]},options:o});
+}
+const cBar=document.getElementById('cBar');
+if(cBar){
+  new Chart(cBar,{type:'bar',data:{
+    labels:caseData.labels,
+    datasets:[{label:'Cases',data:caseData.counts,
+      backgroundColor:['rgba(13,148,136,0.80)','rgba(124,58,237,0.80)','rgba(13,148,136,0.65)','rgba(124,58,237,0.65)','rgba(13,148,136,0.50)','rgba(124,58,237,0.50)'],
+      borderRadius:8,borderSkipped:false}]},options:cOpts()});
+}
+{% endblock %}

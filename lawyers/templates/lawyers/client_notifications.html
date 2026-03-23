@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#5B6CF7;--blue-lt:#8b96fa;--blue-glow:rgba(91,108,247,0.16);--blue-dim:rgba(91,108,247,0.08);--dark:#0e0f1e;--card:#161728;--card2:#1c1d38;--border:rgba(91,108,247,0.22);--border2:rgba(255,255,255,0.08);--muted:rgba(220,225,255,0.50);--muted2:rgba(220,225,255,0.28);--white:#eceeff;--red:#f87171;--amber:#fbbf24;--green:#4ade80;--cn-header-h:60px;--cn-slim:64px;--cn-wide:240px;}
+  body.light-mode{--dark:#f1f3ff;--card:#ffffff;--card2:#eef0ff;--border:rgba(91,108,247,0.18);--border2:rgba(0,0,0,0.07);--white:#0e0f1e;--muted:rgba(10,12,40,0.50);--muted2:rgba(10,12,40,0.32);--blue-glow:rgba(91,108,247,0.10);--blue-dim:rgba(91,108,247,0.05);}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;}
+  #cnMain{margin-top:var(--cn-header-h);margin-left:var(--cn-slim);transition:margin-left 0.3s;min-height:calc(100vh - var(--cn-header-h));padding:28px 32px;}
+  #cnMain.sidebar-open{margin-left:var(--cn-wide);}
+
+  .page-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+  .page-header-icon{width:46px;height:46px;border-radius:14px;background:var(--blue-glow);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .page-header-title{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--white);}
+  .page-header-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  /* Filter tabs */
+  .notif-filters{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .nf-tab{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:none;color:var(--muted);cursor:pointer;transition:all 0.18s;text-decoration:none;}
+  .nf-tab:hover{background:var(--blue-dim);color:var(--white);}
+  .nf-tab.active{background:rgba(91,108,247,0.18);border-color:var(--border);color:var(--blue-lt);}
+
+  /* Notification list */
+  .notif-list{display:flex;flex-direction:column;gap:8px;}
+  .notif-card{
+    display:flex;align-items:flex-start;gap:16px;
+    padding:18px 22px;border-radius:14px;
+    background:var(--card);border:1px solid var(--border2);
+    text-decoration:none;color:inherit;transition:all 0.18s;
+    animation:fadeUp 0.35s ease both;
+  }
+  .notif-card:hover{border-color:var(--border);background:var(--card2);transform:translateX(3px);}
+  .notif-card.unread{border-left:3px solid var(--blue);}
+  .notif-card.unread-accepted{border-left:3px solid var(--green);}
+  .notif-card.unread-rejected{border-left:3px solid var(--red);}
+  .notif-card.unread-chat{border-left:3px solid var(--blue);}
+
+  .ni-icon{
+    width:42px;height:42px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .ni-icon.accepted{background:rgba(74,222,128,0.14);}
+  .ni-icon.rejected{background:rgba(248,113,113,0.14);}
+  .ni-icon.chat    {background:rgba(91,108,247,0.16);}
+  .ni-icon.hearing {background:rgba(251,191,36,0.14);}
+  .ni-icon.default {background:var(--blue-dim);}
+
+  .ni-body{flex:1;min-width:0;}
+  .ni-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:4px;line-height:1.4;}
+  .ni-msg  {font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:5px;}
+  .ni-meta {display:flex;align-items:center;gap:10px;}
+  .ni-time {font-size:11px;color:var(--muted2);}
+  .ni-type-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;}
+  .np-accepted{background:rgba(74,222,128,0.14);color:#4ade80;}
+  .np-rejected{background:rgba(248,113,113,0.12);color:#f87171;}
+  .np-chat    {background:rgba(91,108,247,0.18);color:var(--blue-lt);}
+  .np-hearing {background:rgba(251,191,36,0.14);color:var(--amber);}
+  .np-default {background:var(--blue-dim);color:var(--blue-lt);}
+
+  .ni-unread-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:5px;}
+
+  .empty-state{padding:60px 20px;text-align:center;color:var(--muted);}
+  .empty-icon{font-size:48px;margin-bottom:14px;opacity:0.3;}
+  .empty-text{font-size:14px;}
+
+  .section-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:8px 0 6px;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  @media(max-width:768px){#cnMain{margin-left:0!important;padding:18px 14px;}}
+</style>
+</head>
+<body>
+
+{% include 'lawyers/client_nav.html' with active_page='notifications' %}
+
+<div id="cnMain">
+
+  <div class="page-header">
+    <div class="page-header-icon">🔔</div>
+    <div>
+      <div class="page-header-title">Notifications</div>
+      <div class="page-header-sub">Stay updated on your appointments, cases, and messages</div>
+    </div>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="notif-filters">
+    <a href="?type=" class="nf-tab {% if not request.GET.type %}active{% endif %}">All</a>
+    <a href="?type=appointment_accepted" class="nf-tab {% if request.GET.type == 'appointment_accepted' %}active{% endif %}">✅ Accepted</a>
+    <a href="?type=appointment_rejected" class="nf-tab {% if request.GET.type == 'appointment_rejected' %}active{% endif %}">❌ Rejected</a>
+    <a href="?type=new_chat"             class="nf-tab {% if request.GET.type == 'new_chat' %}active{% endif %}">💬 Chat</a>
+    <a href="?type=hearing_update"       class="nf-tab {% if request.GET.type == 'hearing_update' %}active{% endif %}">📋 Hearing</a>
+  </div>
+
+  {% if notifications %}
+    <div class="notif-list">
+      {% for n in notifications %}
+        <a href="{{ n.link|default:'#' }}"
+           class="notif-card
+             {% if not n.is_read %}
+               {% if n.notif_type == 'appointment_accepted' %}unread-accepted
+               {% elif n.notif_type == 'appointment_rejected' %}unread-rejected
+               {% else %}unread{% endif %}
+             {% endif %}"
+           style="animation-delay:{{ forloop.counter0 }}00ms;">
+
+          <div class="ni-icon
+            {% if n.notif_type == 'appointment_accepted' %}accepted
+            {% elif n.notif_type == 'appointment_rejected' %}rejected
+            {% elif n.notif_type == 'new_chat' %}chat
+            {% elif n.notif_type == 'hearing_update' %}hearing
+            {% else %}default{% endif %}">
+            {% if n.notif_type == 'appointment_accepted' %}✅
+            {% elif n.notif_type == 'appointment_rejected' %}❌
+            {% elif n.notif_type == 'new_chat' %}💬
+            {% elif n.notif_type == 'hearing_update' %}📋
+            {% else %}🔔{% endif %}
+          </div>
+
+          <div class="ni-body">
+            <div class="ni-title">{{ n.title }}</div>
+            {% if n.message %}
+              <div class="ni-msg">{{ n.message|truncatechars:120 }}</div>
+            {% endif %}
+            <div class="ni-meta">
+              <span class="ni-time">{{ n.created_at|timesince }} ago</span>
+              <span class="ni-type-pill
+                {% if n.notif_type == 'appointment_accepted' %}np-accepted
+                {% elif n.notif_type == 'appointment_rejected' %}np-rejected
+                {% elif n.notif_type == 'new_chat' %}np-chat
+                {% elif n.notif_type == 'hearing_update' %}np-hearing
+                {% else %}np-default{% endif %}">
+                {{ n.get_notif_type_display }}
+              </span>
+            </div>
+          </div>
+
+          {% if not n.is_read %}
+            <div class="ni-unread-dot" title="Unread"></div>
+          {% endif %}
+
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔔</div>
+      <div class="empty-text">No notifications yet — you're all caught up!</div>
+    </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

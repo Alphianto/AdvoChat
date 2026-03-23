@@ -1,0 +1,442 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — AdvoChat</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:    #4A5CF7;
+    --blue2:   #3444d4;
+    --teal:    #00897b;
+    --darker:  #0a0a14;
+    --dark:    #0f0f1e;
+    --card:    #13131f;
+    --border:  rgba(255,255,255,0.08);
+    --muted:   rgba(255,255,255,0.45);
+    --white:   #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--darker);
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left {
+    position: relative;
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 60px 64px;
+    overflow: hidden;
+  }
+
+  /* animated background blobs */
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.12; pointer-events: none;
+    animation: blobFloat 8s ease-in-out infinite;
+  }
+  .blob1 { width: 400px; height: 400px; background: var(--blue); top: -100px; left: -100px; animation-delay: 0s; }
+  .blob2 { width: 300px; height: 300px; background: var(--teal); bottom: -80px; right: -60px; animation-delay: 3s; }
+  .blob3 { width: 200px; height: 200px; background: #c62828; top: 50%; left: 40%; animation-delay: 5s; }
+
+  @keyframes blobFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%      { transform: translate(20px,-20px) scale(1.05); }
+    66%      { transform: translate(-10px,15px) scale(0.95); }
+  }
+
+  /* grid lines */
+  .left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(74,92,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,92,247,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  .left-content { position: relative; z-index: 1; }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; margin-bottom: 60px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .brand-logo {
+    width: 48px; height: 56px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .brand-name {
+    font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700;
+    color: var(--white);
+  }
+
+  .left-tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .left-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+  .left-title span {
+    background: linear-gradient(130deg, var(--blue), #a5b4fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .left-desc {
+    font-size: 15px; color: var(--muted); line-height: 1.75;
+    max-width: 360px; margin-bottom: 48px;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  /* feature pills */
+  .pills { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.5s 0.4s ease both; }
+  .pill {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: rgba(255,255,255,0.65);
+    transition: border-color 0.2s;
+    max-width: 340px;
+  }
+  .pill:hover { border-color: rgba(74,92,247,0.3); }
+  .pill-icon { font-size: 18px; }
+
+  /* ── RIGHT PANEL ── */
+  .right {
+    background: var(--card);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 48px 60px;
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+  }
+
+  .form-wrap {
+    width: 100%; max-width: 380px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .form-header { margin-bottom: 36px; }
+  .form-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .form-sub { font-size: 14px; color: var(--muted); }
+  .form-sub a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .form-sub a:hover { text-decoration: underline; }
+
+  /* tabs for user/lawyer */
+  .role-tabs {
+    display: flex; gap: 0; margin-bottom: 28px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px;
+  }
+  .role-tab {
+    flex: 1; padding: 9px 16px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+    color: var(--muted); border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .role-tab.active-user   { background: var(--blue);  color: #fff; }
+  .role-tab.active-lawyer { background: var(--teal);  color: #fff; }
+  .role-tab:not(.active-user):not(.active-lawyer):hover { color: var(--white); }
+
+  /* form fields */
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.6); margin-bottom: 7px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .field-wrap { position: relative; }
+  .field input {
+    width: 100%; padding: 13px 44px 13px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px;
+    color: var(--white); font-family: 'DM Sans', sans-serif;
+    outline: none; transition: all 0.2s;
+  }
+  .field input::placeholder { color: rgba(255,255,255,0.22); }
+  .field input:focus {
+    border-color: var(--blue);
+    background: rgba(74,92,247,0.06);
+    box-shadow: 0 0 0 3px rgba(74,92,247,0.12);
+  }
+  .field-icon {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px; opacity: 0.4; pointer-events: none;
+  }
+  .field-icon.clickable { pointer-events: all; cursor: pointer; opacity: 0.5; transition: opacity 0.2s; }
+  .field-icon.clickable:hover { opacity: 1; }
+
+  /* error messages */
+  .field-error { font-size: 11px; color: #f87171; margin-top: 5px; }
+
+  /* alert */
+  .alert {
+    padding: 11px 14px; border-radius: 9px;
+    font-size: 13px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+  .forgot {
+    text-align: right; font-size: 12px;
+    color: var(--muted); margin-top: -10px; margin-bottom: 20px;
+  }
+  .forgot a { color: var(--blue); text-decoration: none; }
+  .forgot a:hover { text-decoration: underline; }
+
+  /* submit button */
+  .btn-submit {
+    width: 100%; padding: 14px;
+    border-radius: 10px; border: none;
+    font-size: 15px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.25s;
+    margin-top: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-submit.user-btn   { background: var(--blue); color: #fff; box-shadow: 0 8px 24px rgba(74,92,247,0.3); }
+  .btn-submit.lawyer-btn { background: var(--teal); color: #fff; box-shadow: 0 8px 24px rgba(0,137,123,0.3); }
+  .btn-submit:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0; color: rgba(255,255,255,0.2); font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .register-link {
+    text-align: center; margin-top: 20px;
+    font-size: 13px; color: var(--muted);
+  }
+  .register-link a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .register-link a:hover { text-decoration: underline; }
+
+  /* lawyer tab styling — teal focus */
+  .lawyer-mode .field input:focus {
+    border-color: var(--teal);
+    background: rgba(0,137,123,0.06);
+    box-shadow: 0 0 0 3px rgba(0,137,123,0.12);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .page { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+    .left { padding: 40px 32px 32px; }
+    .left-title { font-size: 32px; }
+    .left-desc { display: none; }
+    .pills { display: none; }
+    .brand { margin-bottom: 24px; }
+    .left-tag { margin-bottom: 10px; }
+    .right { padding: 36px 24px; border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  @media (max-width: 480px) {
+    .left { padding: 28px 20px 24px; }
+    .right { padding: 28px 20px; }
+    .form-wrap { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="mainPage">
+
+  <!-- ── LEFT ── -->
+  <div class="left">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+
+    <div class="left-content">
+      <a href="/" class="brand">
+        <div class="brand-logo">
+          <img src="{% static '4.png' %}" alt="AdvoChat">
+        </div>
+        <span class="brand-name">AdvoChat</span>
+      </a>
+
+      <div class="left-tag" id="leftTag">Welcome Back</div>
+      <h1 class="left-title" id="leftTitle">
+        Your Legal<br><span id="titleSpan">Assistant Awaits</span>
+      </h1>
+      <p class="left-desc" id="leftDesc">
+        Sign in to access your AI-powered legal assistant, connect with verified lawyers and manage your legal matters — all in one place.
+      </p>
+
+      <div class="pills">
+        <div class="pill"><span class="pill-icon">🧠</span> Emotion-aware AI legal guidance</div>
+        <div class="pill"><span class="pill-icon">👨‍⚖️</span> Verified lawyers across India</div>
+        <div class="pill"><span class="pill-icon">🔒</span> Private, secure and confidential</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT ── -->
+  <div class="right">
+    <div class="form-wrap" id="formWrap">
+
+      <div class="form-header">
+        <h2 class="form-title">Sign In</h2>
+        <p class="form-sub">Don't have an account? <a href="{% url 'register' %}">Register free</a></p>
+      </div>
+
+      <!-- Role tabs -->
+      <div class="role-tabs">
+        <button class="role-tab active-user" id="tabUser" onclick="switchRole('user')">👤 Client</button>
+        <button class="role-tab" id="tabLawyer" onclick="switchRole('lawyer')">👨‍⚖️ Lawyer</button>
+      </div>
+
+      <!-- Error messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-error">⚠️ {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Login Form -->
+      <form method="post" action="{% url 'login' %}" id="loginForm">
+        {% csrf_token %}
+        <input type="hidden" name="role" id="roleInput" value="user">
+
+        <div class="field">
+          <label>Username</label>
+          <div class="field-wrap">
+            {{ form.username }}
+            <span class="field-icon">👤</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <div class="field-wrap">
+            {{ form.password }}
+            <span class="field-icon clickable" onclick="togglePassword(this)">👁</span>
+          </div>
+        </div>
+
+        <div class="forgot"><a href="#">Forgot password?</a></div>
+
+        <button type="submit" class="btn-submit user-btn" id="submitBtn">
+          Sign In →
+        </button>
+      </form>
+
+      <div class="register-link" id="registerLink">
+        New to AdvoChat? <a href="{% url 'register' %}">Create account</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentRole = 'user';
+
+  function switchRole(role) {
+    currentRole = role;
+    const tabUser   = document.getElementById('tabUser');
+    const tabLawyer = document.getElementById('tabLawyer');
+    const submitBtn = document.getElementById('submitBtn');
+    const formWrap  = document.getElementById('formWrap');
+    const leftTag   = document.getElementById('leftTag');
+    const leftTitle = document.getElementById('leftTitle');
+    const titleSpan = document.getElementById('titleSpan');
+    const leftDesc  = document.getElementById('leftDesc');
+    const registerLink = document.getElementById('registerLink');
+    document.getElementById('roleInput').value = role;
+
+    if (role === 'user') {
+      tabUser.className   = 'role-tab active-user';
+      tabLawyer.className = 'role-tab';
+      submitBtn.className = 'btn-submit user-btn';
+      submitBtn.textContent = 'Sign In →';
+      formWrap.classList.remove('lawyer-mode');
+      leftTag.textContent   = 'Welcome Back';
+      titleSpan.textContent = 'Assistant Awaits';
+      leftDesc.textContent  = 'Sign in to access your AI-powered legal assistant, connect with verified lawyers and manage your legal matters.';
+      registerLink.innerHTML = 'New to AdvoChat? <a href="{% url "register" %}">Create account</a>';
+    } else {
+      tabLawyer.className = 'role-tab active-lawyer';
+      tabUser.className   = 'role-tab';
+      submitBtn.className = 'btn-submit lawyer-btn';
+      submitBtn.textContent = 'Enter Dashboard →';
+      formWrap.classList.add('lawyer-mode');
+      leftTag.textContent   = 'Lawyer Portal';
+      titleSpan.textContent = 'Dashboard Awaits';
+      leftDesc.textContent  = 'Sign in to manage your client appointments, case notes and grow your legal practice with AdvoChat.';
+      registerLink.innerHTML = 'Not registered as lawyer? <a href="/lawyers/register/">Join the network</a>';
+    }
+  }
+
+  function togglePassword(el) {
+    const input = el.previousElementSibling || el.parentElement.querySelector('input');
+    if (input && input.type === 'password') {
+      input.type = 'text'; el.textContent = '🙈';
+    } else if (input) {
+      input.type = 'password'; el.textContent = '👁';
+    }
+  }
+
+  /* Style Django form inputs */
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.field input, .field select').forEach(el => {
+      el.style.cssText = `
+        width:100%;padding:13px 44px 13px 16px;
+        background:rgba(255,255,255,0.05);
+        border:1.5px solid rgba(255,255,255,0.08);
+        border-radius:10px;font-size:14px;
+        color:#fff;font-family:'DM Sans',sans-serif;
+        outline:none;transition:all 0.2s;
+      `;
+    });
+  });
+</script>
+</body>
+</html>

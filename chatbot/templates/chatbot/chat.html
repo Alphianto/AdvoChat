@@ -1,0 +1,1186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdvoChat AI — Legal Assistant</title>
+<link rel="icon" type="image/png" href="{% static '4.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS  —  Dark (default)  /  Light override
+   Same variable names as client_dashboard.html
+════════════════════════════════════════════════════ */
+:root {
+  /* Core palette */
+  --blue:        #5B6CF7;
+  --blue2:       #4a5ce5;
+  --blue-lt:     #8b96fa;
+  --blue-glow:   rgba(91,108,247,0.20);
+  --blue-dim:    rgba(91,108,247,0.10);
+  --blue-border: rgba(91,108,247,0.35);
+
+  /* Surfaces */
+  --dark:   #0e0f1e;
+  --card:   #161728;
+  --card2:  #1c1e38;
+
+  /* Borders */
+  --border:  rgba(91,108,247,0.28);
+  --border2: rgba(255,255,255,0.08);
+
+  /* Text */
+  --text:   #eceeff;
+  --muted:  rgba(220,225,255,0.55);
+  --muted2: rgba(220,225,255,0.30);
+
+  /* Status */
+  --green: #4ade80; --green-bg: rgba(74,222,128,0.12); --green-border: rgba(74,222,128,0.25);
+  --amber: #fbbf24; --amber-bg: rgba(251,191,36,0.12);  --amber-border: rgba(251,191,36,0.25);
+  --red:   #f87171; --red-bg:   rgba(248,113,113,0.12); --red-border:   rgba(248,113,113,0.25);
+
+  /* Navbar / sidebar sizes — keep in sync with dashboard */
+  --cn-h:    60px;
+  --cn-slim: 64px;
+  --cn-wide: 240px;
+
+  /* Chat-specific */
+  --bubble-me:   #2e3acc;
+  --bubble-bot:  #161728;
+  --chat-sb-w:   256px;
+}
+
+/* ── LIGHT MODE ─────────────────────────────────────────── */
+body.light-mode {
+  --dark:  #eef0ff;
+  --card:  #ffffff;
+  --card2: #f0f2ff;
+
+  --border:  rgba(91,108,247,0.20);
+  --border2: rgba(0,0,0,0.07);
+
+  --text:   #0e0f1e;
+  --muted:  rgba(14,15,30,0.55);
+  --muted2: rgba(14,15,30,0.32);
+
+  --blue-glow:   rgba(91,108,247,0.10);
+  --blue-dim:    rgba(91,108,247,0.07);
+  --blue-border: rgba(91,108,247,0.22);
+
+  --green: #166534; --green-bg: rgba(22,163,74,0.10); --green-border: rgba(22,163,74,0.22);
+  --amber: #92400e; --amber-bg: rgba(180,83,9,0.10);  --amber-border: rgba(180,83,9,0.22);
+  --red:   #991b1b; --red-bg:   rgba(220,38,38,0.10);  --red-border:   rgba(220,38,38,0.22);
+
+  --bubble-me:  #3b4fd4;
+  --bubble-bot: #f0f2ff;
+}
+
+/* ════════════════════════════════════════════════════
+   RESET + BASE
+════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ════════════════════════════════════════════════════
+   TOP NAVBAR  (matches cn_navbar style)
+════════════════════════════════════════════════════ */
+.cn-nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--cn-h);
+  background: var(--card);
+  border-bottom: 1px solid var(--border2);
+  display: flex; align-items: center;
+  padding: 0 20px;
+  gap: 14px;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.cn-brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; flex-shrink: 0;
+}
+.cn-brand-img {
+  width: 30px; height: 30px; border-radius: 9px; object-fit: contain;
+  background: var(--blue-dim); border: 1px solid var(--blue-border);
+}
+.cn-brand-name {
+  font-family: 'Cinzel', serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--text); letter-spacing: 0.03em;
+}
+.cn-divider {
+  width: 1px; height: 24px; background: var(--border2);
+}
+.cn-page-title {
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  display: flex; align-items: center; gap: 7px;
+}
+.cn-nav-right {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+}
+.cn-icon-btn {
+  width: 34px; height: 34px; border-radius: 9px;
+  border: 1px solid var(--border2);
+  background: none; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.18s; font-size: 14px;
+  text-decoration: none;
+}
+.cn-icon-btn:hover { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue-lt); }
+.theme-toggle-btn {
+  width: 34px; height: 34px; border-radius: 9px;
+  border: 1px solid var(--border2);
+  background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; transition: all 0.18s;
+  color: var(--muted);
+}
+.theme-toggle-btn:hover { background: var(--blue-dim); color: var(--blue-lt); }
+
+.cn-user-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 6px;
+  background: var(--blue-dim); border: 1px solid var(--blue-border);
+  border-radius: 50px; cursor: pointer; transition: all 0.18s;
+  text-decoration: none;
+}
+.cn-user-pill:hover { background: var(--blue-glow); }
+.cn-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cinzel', serif; overflow: hidden; flex-shrink: 0;
+}
+.cn-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cn-uname { font-size: 12px; font-weight: 600; color: var(--text); }
+
+/* ════════════════════════════════════════════════════
+   MAIN WRAPPER  (below fixed nav)
+════════════════════════════════════════════════════ */
+.chat-root {
+  margin-top: var(--cn-h);
+  height: calc(100vh - var(--cn-h));
+  display: flex;
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════════════════
+   CHAT SIDEBAR  (history)
+════════════════════════════════════════════════════ */
+.chat-sidebar {
+  width: var(--chat-sb-w);
+  background: var(--card);
+  border-right: 1px solid var(--border2);
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.28s cubic-bezier(.4,0,.2,1);
+}
+.chat-sidebar.collapsed { width: 0; }
+
+/* Sidebar header */
+.csb-head {
+  display: flex; align-items: center; gap: 9px;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+.csb-new-btn {
+  flex: 1; display: flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--blue); color: #fff;
+  font-size: 12px; font-weight: 700;
+  border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.18s;
+  box-shadow: 0 3px 12px rgba(91,108,247,0.30);
+}
+.csb-new-btn:hover { background: var(--blue2); transform: translateY(-1px); }
+.csb-new-btn svg { flex-shrink: 0; }
+
+/* Sidebar search */
+.csb-search {
+  display: flex; align-items: center; gap: 7px;
+  margin: 8px 10px 4px;
+  padding: 7px 11px; border-radius: 9px;
+  background: var(--card2); border: 1px solid var(--border2);
+  transition: border-color 0.2s;
+}
+.csb-search:focus-within { border-color: var(--blue-border); }
+.csb-search svg { flex-shrink: 0; opacity: 0.45; color: var(--muted); }
+.csb-search input {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 11.5px; color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+.csb-search input::placeholder { color: var(--muted); }
+
+/* Section label */
+.csb-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted2);
+  padding: 10px 14px 4px;
+  flex-shrink: 0;
+}
+
+/* History list */
+.csb-history {
+  flex: 1; overflow-y: auto; padding: 2px 6px 8px;
+}
+.csb-history::-webkit-scrollbar { width: 3px; }
+.csb-history::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.hist-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 9px;
+  font-size: 12px; color: var(--muted);
+  cursor: pointer; transition: all 0.15s; margin-bottom: 1px;
+  text-decoration: none;
+}
+.hist-item:hover { background: var(--blue-dim); color: var(--text); }
+.hist-item.active {
+  background: var(--blue-glow);
+  color: var(--blue-lt);
+  border: 1px solid var(--blue-border);
+}
+.hi-ico { font-size: 12px; flex-shrink: 0; opacity: 0.65; }
+.hi-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-time { font-size: 9.5px; color: var(--muted2); flex-shrink: 0; }
+
+/* Sidebar footer */
+.csb-footer {
+  padding: 8px 6px; border-top: 1px solid var(--border2); flex-shrink: 0;
+}
+.csb-footer-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  font-size: 11.5px; font-weight: 500; color: var(--muted);
+  cursor: pointer; transition: all 0.18s;
+  border: none; background: none; width: 100%;
+  font-family: 'DM Sans', sans-serif;
+}
+.csb-footer-btn:hover { background: var(--red-bg); color: var(--red); }
+
+/* ════════════════════════════════════════════════════
+   MAIN CHAT AREA
+════════════════════════════════════════════════════ */
+.chat-main {
+  flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+}
+
+/* ── Chat top bar ── */
+.chat-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; height: 52px;
+  background: var(--card); border-bottom: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+.ctb-left { display: flex; align-items: center; gap: 10px; }
+.ctb-toggle {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border2); background: none;
+  color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s; font-size: 13px;
+}
+.ctb-toggle:hover { background: var(--blue-dim); color: var(--blue-lt); border-color: var(--blue-border); }
+
+.ctb-model-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 50px;
+  background: var(--blue-dim); border: 1px solid var(--blue-border);
+  font-size: 12px; font-weight: 600; color: var(--blue-lt);
+  cursor: default;
+}
+.ctb-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: dotPulse 2.5s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%,100% { box-shadow: 0 0 4px var(--green); opacity: 1; }
+  50%      { box-shadow: 0 0 10px var(--green); opacity: 0.6; }
+}
+
+.ctb-right { display: flex; align-items: center; gap: 7px; }
+
+.emotion-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 13px; border-radius: 50px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--blue-dim); border: 1px solid var(--blue-border);
+  color: var(--blue-lt); transition: all 0.3s;
+}
+.emotion-pill.angry   { background: var(--red-bg);   border-color: var(--red-border);   color: var(--red);   }
+.emotion-pill.sad     { background: var(--amber-bg);  border-color: var(--amber-border);  color: var(--amber); }
+.emotion-pill.confused{ background: rgba(167,139,250,0.10); border-color: rgba(167,139,250,0.22); color: #c4b5fd; }
+
+.ctb-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border2); background: none;
+  color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: all 0.18s;
+}
+.ctb-icon:hover { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue-lt); }
+
+/* ── Chat body ── */
+.chat-body {
+  flex: 1; position: relative; overflow: hidden;
+}
+
+/* Welcome screen */
+.welcome-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px; text-align: center;
+  transition: opacity 0.3s;
+  overflow-y: auto;
+}
+.welcome-screen.hidden { opacity: 0; pointer-events: none; }
+
+.orb {
+  width: 74px; height: 74px; border-radius: 50%;
+  background: linear-gradient(135deg, #1a1d40 0%, var(--blue) 60%, var(--blue-lt) 100%);
+  box-shadow: 0 0 0 12px var(--blue-dim), 0 0 0 24px rgba(91,108,247,0.04), 0 8px 32px var(--blue-glow);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 22px;
+  animation: orbPulse 3.5s ease-in-out infinite;
+  overflow: hidden; flex-shrink: 0;
+}
+.orb img { width: 46px; height: 46px; object-fit: contain; }
+@keyframes orbPulse {
+  0%,100% { box-shadow: 0 0 0 12px var(--blue-dim), 0 0 0 24px rgba(91,108,247,0.04), 0 8px 32px var(--blue-glow); }
+  50%      { box-shadow: 0 0 0 18px var(--blue-dim), 0 0 0 36px rgba(91,108,247,0.06), 0 12px 44px rgba(91,108,247,0.35); }
+}
+
+.welcome-title {
+  font-family: 'Cinzel', serif;
+  font-size: 24px; font-weight: 700;
+  color: var(--text); margin-bottom: 8px; line-height: 1.2;
+}
+.welcome-title span { color: var(--blue-lt); }
+
+.welcome-sub {
+  font-size: 13.5px; color: var(--muted);
+  max-width: 400px; line-height: 1.65;
+  margin-bottom: 32px;
+}
+
+.chips-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; max-width: 520px; width: 100%;
+}
+.chip {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 14px 16px;
+  text-align: left; cursor: pointer;
+  transition: all 0.2s;
+}
+.chip:hover {
+  background: var(--card2); border-color: var(--blue-border);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.20);
+}
+.chip-ico  { font-size: 18px; margin-bottom: 5px; }
+.chip-head { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.chip-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+/* Messages scroll area */
+.messages-scroll {
+  position: absolute; inset: 0;
+  overflow-y: auto; display: none;
+  flex-direction: column; padding: 10px 0 4px;
+}
+.messages-scroll.active { display: flex; }
+.messages-scroll::-webkit-scrollbar { width: 4px; }
+.messages-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Center constraint */
+.msg-inner { max-width: 760px; width: 100%; margin: 0 auto; }
+
+.date-sep {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 20px; margin-bottom: 4px;
+}
+.date-line { flex: 1; height: 1px; background: var(--border2); }
+.date-text  { font-size: 10.5px; color: var(--muted2); font-weight: 600; white-space: nowrap; letter-spacing: 0.5px; }
+
+.msg-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 5px 20px;
+  animation: msgIn 0.24s ease-out both;
+}
+.msg-row.mine { flex-direction: row-reverse; }
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.bot-av {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  background: var(--blue-dim); border: 1.5px solid var(--blue-border);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.bot-av img { width: 100%; height: 100%; object-fit: contain; }
+
+.bubble-wrap { max-width: 72%; display: flex; flex-direction: column; gap: 4px; }
+.mine .bubble-wrap { align-items: flex-end; }
+
+.bubble {
+  padding: 11px 16px;
+  border-radius: 18px;
+  font-size: 13.5px; line-height: 1.65;
+  word-break: break-word;
+}
+.bubble.bot {
+  background: var(--bubble-bot);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  border-bottom-left-radius: 5px;
+}
+.bubble.me {
+  background: var(--bubble-me);
+  color: #e8f0fe;
+  border-bottom-right-radius: 5px;
+  border: 1px solid rgba(91,108,247,0.25);
+}
+body.light-mode .bubble.me { color: #fff; }
+body.light-mode .bubble.bot { background: #fff; color: var(--text); }
+
+.bubble-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 10px; color: var(--muted2); padding: 0 4px;
+}
+.intent-tag {
+  background: var(--blue-dim); color: var(--blue-lt);
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+}
+
+/* Typing indicator */
+.typing-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 20px;
+}
+.typing-bubble {
+  display: flex; align-items: center; gap: 5px;
+  padding: 12px 18px; border-radius: 18px;
+  background: var(--bubble-bot); border: 1px solid var(--border2);
+  border-bottom-left-radius: 5px;
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted);
+  animation: typBounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.30s; }
+@keyframes typBounce {
+  0%,80%,100% { transform: translateY(0); opacity: 0.35; }
+  40%          { transform: translateY(-7px); opacity: 1; }
+}
+
+/* Error toast inside chat */
+.chat-error {
+  align-self: center; margin: 6px 20px;
+  padding: 9px 16px; border-radius: 9px;
+  background: var(--red-bg); border: 1px solid var(--red-border);
+  color: var(--red); font-size: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ════════════════════════════════════════════════════
+   INPUT AREA  (Gemini-style pill)
+════════════════════════════════════════════════════ */
+.input-area {
+  flex-shrink: 0;
+  padding: 10px 18px 16px;
+  background: var(--dark);
+}
+.input-inner { max-width: 760px; margin: 0 auto; }
+
+.input-box {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 22px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+.input-box:focus-within {
+  border-color: var(--blue-border);
+  box-shadow: 0 0 0 3px var(--blue-dim);
+}
+
+.input-top {
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 12px 16px 0;
+}
+.user-textarea {
+  flex: 1; background: none; border: none; outline: none;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--text); resize: none;
+  min-height: 22px; max-height: 120px; line-height: 1.6;
+}
+.user-textarea::placeholder { color: var(--muted); }
+
+.input-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px 10px;
+}
+.toolbar-l { display: flex; align-items: center; gap: 4px; }
+.toolbar-r { display: flex; align-items: center; gap: 6px; }
+
+.tool-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 50px;
+  border: 1px solid var(--border2); background: none;
+  color: var(--muted); font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.tool-pill:hover { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue-lt); }
+.tool-pill svg { opacity: 0.7; flex-shrink: 0; }
+
+.char-count { font-size: 10px; color: var(--muted2); }
+.char-count.warn { color: var(--amber); }
+
+.voice-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border2); background: none;
+  color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s;
+}
+.voice-btn:hover { background: var(--blue-dim); color: var(--blue-lt); border-color: var(--blue-border); }
+.voice-btn.recording {
+  background: var(--red-bg); border-color: var(--red-border);
+  color: var(--red); animation: recPulse 1s ease-in-out infinite;
+}
+@keyframes recPulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+.send-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--blue); border: none; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 2px 10px var(--blue-glow);
+}
+.send-btn:hover { background: var(--blue2); box-shadow: 0 4px 16px rgba(91,108,247,0.45); transform: translateY(-1px); }
+.send-btn:disabled { background: var(--card2); color: var(--muted2); box-shadow: none; cursor: default; transform: none; }
+
+.input-hint {
+  text-align: center; font-size: 10px; color: var(--muted2);
+  margin-top: 7px;
+}
+.input-hint a { color: var(--blue-lt); text-decoration: none; }
+.input-hint a:hover { text-decoration: underline; }
+
+/* ════════════════════════════════════════════════════
+   MISC
+════════════════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body id="bodyEl">
+
+<!-- ═══════════════════════  NAVBAR  ═══════════════════════ -->
+<nav class="cn-nav">
+  <a href="{% url 'client_dashboard' %}" class="cn-brand">
+    <img src="{% static '4.png' %}" class="cn-brand-img" alt="AdvoChat">
+    <span class="cn-brand-name">AdvoChat</span>
+  </a>
+  <div class="cn-divider"></div>
+  <div class="cn-page-title">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    AI Legal Assistant
+  </div>
+  <div class="cn-nav-right">
+    <!-- Back to Dashboard -->
+    <a href="{% url 'client_dashboard' %}" class="cn-icon-btn" title="Dashboard">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </a>
+    <!-- Find Lawyer -->
+    <a href="{% url 'lawyer_list' %}" class="cn-icon-btn" title="Find a Lawyer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </a>
+    <!-- Theme toggle -->
+    <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+    <!-- User pill -->
+    <a href="{% url 'client_profile' %}" class="cn-user-pill">
+      <div class="cn-avatar">
+        {% if request.user.profile_photo %}
+          <img src="{{ request.user.profile_photo.url }}" alt="">
+        {% else %}
+          {{ request.user.get_full_name|first|default:request.user.username|first|upper }}
+        {% endif %}
+      </div>
+      <span class="cn-uname">{{ request.user.get_full_name|default:request.user.username }}</span>
+    </a>
+    <!-- Logout -->
+    <a href="{% url 'logout' %}" class="cn-icon-btn" title="Logout">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════  CHAT ROOT  ═══════════════════════ -->
+<div class="chat-root">
+
+  <!-- ── Chat Sidebar ── -->
+  <aside class="chat-sidebar" id="chatSidebar">
+
+    <!-- New Chat + collapse -->
+    <div class="csb-head">
+      <button class="csb-new-btn" onclick="newChat()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Chat
+      </button>
+    </div>
+
+    <!-- Search -->
+    <label class="csb-search">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search chats…" id="histSearch" oninput="filterHistory(this.value)">
+    </label>
+
+    <!-- History label -->
+    <div class="csb-label">Recent</div>
+
+    <!-- History list -->
+    <div class="csb-history" id="histList">
+      <!-- Populated from Django history + JS -->
+      {% for h in history %}
+      <div class="hist-item {% if forloop.first %}active{% endif %}" onclick="loadHistoryItem(this, '{{ h.user_message|escapejs }}')">
+        <span class="hi-ico">💬</span>
+        <span class="hi-text">{{ h.user_message|truncatechars:34 }}</span>
+        <span class="hi-time">{{ h.created_at|timesince|truncatechars:6 }}</span>
+      </div>
+      {% endfor %}
+      <!-- Static demo items shown when no history -->
+      {% if not history %}
+      <div class="hist-item active" onclick="loadDemo()">
+        <span class="hi-ico">🚨</span><span class="hi-text">How to file an FIR?</span><span class="hi-time">now</span>
+      </div>
+      <div class="hist-item" onclick="loadHistoryItem(this,'What are my bail rights?')">
+        <span class="hi-ico">⚖️</span><span class="hi-text">What are my bail rights?</span><span class="hi-time">1h</span>
+      </div>
+      <div class="hist-item" onclick="loadHistoryItem(this,'How to file for divorce in India?')">
+        <span class="hi-ico">📄</span><span class="hi-text">Divorce procedure India</span><span class="hi-time">3h</span>
+      </div>
+      <div class="hist-item" onclick="loadHistoryItem(this,'Consumer complaint against company')">
+        <span class="hi-ico">🛒</span><span class="hi-text">Consumer complaint</span><span class="hi-time">Yesterday</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <div class="csb-footer">
+      <button class="csb-footer-btn" onclick="clearChat()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        Clear chat history
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="chat-main">
+
+    <!-- Topbar -->
+    <div class="chat-topbar">
+      <div class="ctb-left">
+        <!-- Sidebar toggle -->
+        <button class="ctb-toggle" onclick="toggleSidebar()" title="Toggle history">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="ctb-model-pill">
+          <div class="ctb-dot"></div>
+          AdvoChat AI · Online
+        </div>
+      </div>
+      <div class="ctb-right">
+        <div class="emotion-pill" id="emotionPill">😐 Neutral</div>
+        <button class="ctb-icon" onclick="newChat()" title="New chat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="ctb-icon" onclick="window.print()" title="Export">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat body -->
+    <div class="chat-body">
+
+      <!-- Welcome screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="orb">
+          <img src="{% static '1.png' %}" alt="AdvoChat">
+        </div>
+        <div class="welcome-title">Hello, <span>{{ request.user.first_name|default:"there" }}</span>!</div>
+        <div class="welcome-sub">I'm AdvoChat — your free AI legal assistant. Ask me about FIR, bail, divorce, consumer rights, property disputes and more.</div>
+
+        <div class="chips-grid">
+          <div class="chip" onclick="useSuggestion('How do I file an FIR?')">
+            <div class="chip-ico">🚨</div>
+            <div class="chip-head">File an FIR</div>
+            <div class="chip-desc">Know your rights at the police station</div>
+          </div>
+          <div class="chip" onclick="useSuggestion('What are my bail rights in India?')">
+            <div class="chip-ico">⚖️</div>
+            <div class="chip-head">Bail Rights</div>
+            <div class="chip-desc">Regular, anticipatory & interim bail</div>
+          </div>
+          <div class="chip" onclick="useSuggestion('How to file for divorce in India?')">
+            <div class="chip-ico">📄</div>
+            <div class="chip-head">Divorce Procedure</div>
+            <div class="chip-desc">Mutual consent & contested divorce</div>
+          </div>
+          <div class="chip" onclick="useSuggestion('How to file a consumer complaint?')">
+            <div class="chip-ico">🛒</div>
+            <div class="chip-head">Consumer Rights</div>
+            <div class="chip-desc">File complaints against companies</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-scroll" id="msgsScroll">
+        <div class="msg-inner" id="msgsInner">
+
+          <!-- Render Django history on first load -->
+          {% if history %}
+          <div class="date-sep">
+            <div class="date-line"></div>
+            <div class="date-text">Earlier</div>
+            <div class="date-line"></div>
+          </div>
+          {% for h in history %}
+          <div class="msg-row mine">
+            <div class="bubble-wrap">
+              <div class="bubble me">{{ h.user_message }}</div>
+              <div class="bubble-meta">
+                <span>{{ h.created_at|date:"H:i" }}</span>
+                <span style="color:var(--blue-lt)">✓✓</span>
+              </div>
+            </div>
+          </div>
+          <div class="msg-row">
+            <div class="bot-av"><img src="{% static '4.png' %}" alt="AI"></div>
+            <div class="bubble-wrap">
+              <div class="bubble bot">{{ h.bot_response|linebreaksbr }}</div>
+              <div class="bubble-meta">
+                <span>{{ h.created_at|date:"H:i" }}</span>
+                {% if h.intent %}<span class="intent-tag">{{ h.intent }}</span>{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div><!-- /chat-body -->
+
+    <!-- Input area -->
+    <div class="input-area">
+      <div class="input-inner">
+        <div class="input-box">
+          <div class="input-top">
+            <textarea
+              id="userInput"
+              class="user-textarea"
+              rows="1"
+              placeholder="Ask a legal question…"
+              oninput="autoResize(this); updateCount(this);"
+              onkeydown="handleKey(event)"
+              maxlength="500"
+            ></textarea>
+          </div>
+          <div class="input-toolbar">
+            <div class="toolbar-l">
+              <button class="tool-pill" title="Attach document">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                Attach
+              </button>
+              <button class="tool-pill" title="Search legal database">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Legal DB
+              </button>
+            </div>
+            <div class="toolbar-r">
+              <span class="char-count" id="charCount">0 / 500</span>
+              <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice input">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="input-hint">AdvoChat provides general legal information only — not professional advice. <a href="#">Learn more</a></div>
+      </div>
+    </div>
+
+  </div><!-- /chat-main -->
+</div><!-- /chat-root -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+const bodyEl       = document.getElementById('bodyEl');
+const welcomeEl    = document.getElementById('welcomeScreen');
+const msgsScroll   = document.getElementById('msgsScroll');
+const msgsInner    = document.getElementById('msgsInner');
+const userInput    = document.getElementById('userInput');
+const sendBtn      = document.getElementById('sendBtn');
+const emotionPill  = document.getElementById('emotionPill');
+const chatSidebar  = document.getElementById('chatSidebar');
+
+let isWelcome    = true;
+let sidebarOpen  = true;
+
+/* ── Initialise: if Django rendered history, show messages panel ── */
+{% if history %}
+isWelcome = false;
+welcomeEl.classList.add('hidden');
+msgsScroll.classList.add('active');
+setTimeout(() => { msgsScroll.scrollTop = msgsScroll.scrollHeight; }, 80);
+{% endif %}
+
+/* ═══════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════ */
+(function () {
+  const saved = localStorage.getItem('advo_theme');
+  if (saved === 'light') { bodyEl.classList.add('light-mode'); document.getElementById('themeBtn').textContent = '☀️'; }
+})();
+
+function toggleTheme() {
+  const isLight = bodyEl.classList.toggle('light-mode');
+  const btn     = document.getElementById('themeBtn');
+  btn.textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('advo_theme', isLight ? 'light' : 'dark');
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  chatSidebar.classList.toggle('collapsed', !sidebarOpen);
+}
+
+/* ═══════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════ */
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  sendBtn.disabled = el.value.trim().length === 0;
+}
+function updateCount(el) {
+  const cc  = document.getElementById('charCount');
+  const len = el.value.length;
+  cc.textContent = `${len} / 500`;
+  cc.classList.toggle('warn', len > 450);
+}
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function scrollBottom() {
+  msgsScroll.scrollTop = msgsScroll.scrollHeight;
+}
+function getCookie(name) {
+  const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : null;
+}
+function formatText(t) {
+  return t.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+}
+
+/* ═══════════════════════════════════════════════
+   SHOW CHAT PANEL
+═══════════════════════════════════════════════ */
+function showChatPanel() {
+  if (!isWelcome) return;
+  isWelcome = false;
+
+  welcomeEl.style.opacity = '0';
+  welcomeEl.style.pointerEvents = 'none';
+  setTimeout(() => { welcomeEl.classList.add('hidden'); }, 280);
+
+  msgsScroll.classList.add('active');
+
+  // Date separator
+  const sep = document.createElement('div');
+  sep.className = 'date-sep';
+  sep.innerHTML = '<div class="date-line"></div><div class="date-text">Today</div><div class="date-line"></div>';
+  msgsInner.appendChild(sep);
+}
+
+/* ═══════════════════════════════════════════════
+   ADD MESSAGE
+═══════════════════════════════════════════════ */
+function addMessage(text, isMe, meta = null) {
+  showChatPanel();
+
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (isMe ? ' mine' : '');
+
+  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+  if (isMe) {
+    row.innerHTML = `
+      <div class="bubble-wrap">
+        <div class="bubble me">${formatText(text)}</div>
+        <div class="bubble-meta">
+          <span>${time}</span>
+          <span style="color:var(--blue-lt)">✓✓</span>
+        </div>
+      </div>`;
+  } else {
+    const intentHtml = meta
+      ? `<span class="intent-tag">${meta.intent}</span><span>${Math.round(meta.confidence * 100)}% confident</span>`
+      : '';
+    row.innerHTML = `
+      <div class="bot-av"><img src="${STATIC_4}" alt="AI"></div>
+      <div class="bubble-wrap">
+        <div class="bubble bot">${formatText(text)}</div>
+        <div class="bubble-meta">
+          <span>${time}</span>
+          ${intentHtml}
+        </div>
+      </div>`;
+  }
+
+  msgsInner.appendChild(row);
+  scrollBottom();
+}
+
+/* ═══════════════════════════════════════════════
+   TYPING INDICATOR
+═══════════════════════════════════════════════ */
+function showTyping() {
+  showChatPanel();
+  const row  = document.createElement('div');
+  row.id     = 'typingRow';
+  row.className = 'typing-row';
+  row.innerHTML = `
+    <div class="bot-av"><img src="${STATIC_4}" alt="AI"></div>
+    <div class="typing-bubble">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>`;
+  msgsInner.appendChild(row);
+  scrollBottom();
+}
+function hideTyping() {
+  const t = document.getElementById('typingRow');
+  if (t) t.remove();
+}
+
+/* ═══════════════════════════════════════════════
+   EMOTION
+═══════════════════════════════════════════════ */
+const EMOTION_MAP = {
+  neutral:  { text: '😐 Neutral',  cls: '' },
+  angry:    { text: '😠 Angry',    cls: 'angry' },
+  sad:      { text: '😢 Sad',      cls: 'sad' },
+  confused: { text: '😕 Confused', cls: 'confused' }
+};
+function setEmotion(e) {
+  const m = EMOTION_MAP[e] || EMOTION_MAP.neutral;
+  emotionPill.textContent = m.text;
+  emotionPill.className   = 'emotion-pill ' + m.cls;
+}
+
+/* ═══════════════════════════════════════════════
+   SEND MESSAGE  — real Django backend
+═══════════════════════════════════════════════ */
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, true);
+  userInput.value = '';
+  userInput.style.height = 'auto';
+  sendBtn.disabled = true;
+  document.getElementById('charCount').textContent = '0 / 500';
+
+  // Add to sidebar history
+  addSidebarItem(text);
+
+  showTyping();
+
+  try {
+    const res = await fetch('{% url "chat_api" %}', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body:    JSON.stringify({ message: text })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    hideTyping();
+    addMessage(data.response, false, { intent: data.intent, confidence: data.confidence });
+    setEmotion(data.emotion || 'neutral');
+
+    // TTS
+    if (window.speechSynthesis) {
+      const utt = new SpeechSynthesisUtterance(
+        data.response.replace(/\*\*/g, '').replace(/⚠️.*$/s, '')
+      );
+      utt.rate = 0.95; utt.lang = 'en-IN';
+      speechSynthesis.speak(utt);
+    }
+
+  } catch (err) {
+    hideTyping();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'chat-error';
+    errDiv.innerHTML = '⚠️ Something went wrong. Please try again.';
+    msgsInner.appendChild(errDiv);
+    scrollBottom();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR HELPERS
+═══════════════════════════════════════════════ */
+function addSidebarItem(text) {
+  const list = document.getElementById('histList');
+  document.querySelectorAll('.hist-item').forEach(i => i.classList.remove('active'));
+  const item = document.createElement('div');
+  item.className = 'hist-item active';
+  item.innerHTML = `<span class="hi-ico">💬</span><span class="hi-text">${text.substring(0,34)}</span><span class="hi-time">just now</span>`;
+  item.onclick = () => {};
+  list.insertBefore(item, list.firstChild);
+}
+
+function filterHistory(val) {
+  document.querySelectorAll('.hist-item').forEach(item => {
+    const t = item.querySelector('.hi-text')?.textContent.toLowerCase() || '';
+    item.style.display = t.includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function newChat() {
+  isWelcome = true;
+  msgsInner.innerHTML = '';
+  msgsScroll.classList.remove('active');
+  welcomeEl.classList.remove('hidden');
+  welcomeEl.style.opacity   = '1';
+  welcomeEl.style.pointerEvents = '';
+  setEmotion('neutral');
+  userInput.value = '';
+  userInput.style.height = 'auto';
+  sendBtn.disabled = true;
+  document.querySelectorAll('.hist-item').forEach(i => i.classList.remove('active'));
+}
+
+function clearChat() {
+  newChat();
+}
+
+function loadHistoryItem(el, text) {
+  document.querySelectorAll('.hist-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  newChat();
+  setTimeout(() => {
+    addMessage(text, true);
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      addMessage("I can help you with that. Could you share more details about your situation? I'll provide the most relevant information based on Indian law.", false, { intent: 'general', confidence: 0.82 });
+    }, 900);
+  }, 80);
+}
+
+function loadDemo() {
+  newChat();
+  setTimeout(() => {
+    addMessage('How do I file an FIR?', true);
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      addMessage("An FIR (First Information Report) can be filed at your nearest police station for cognizable offences.\n\n**Steps:**\n• Visit the station with jurisdiction over the area\n• Narrate the incident to the SHO\n• You're entitled to a **free copy** under Section 154 CrPC\n\nIf police refuse, approach the Superintendent of Police or file a complaint under Section 156(3) CrPC.\n\n⚠️ *This is general legal information. Consult a qualified advocate for your specific case.*",
+        false, { intent: 'fir', confidence: 0.93 });
+      setEmotion('neutral');
+    }, 1000);
+  }, 100);
+}
+
+function useSuggestion(text) {
+  userInput.value = text;
+  autoResize(userInput);
+  updateCount(userInput);
+  userInput.focus();
+  sendMessage();
+}
+
+/* ═══════════════════════════════════════════════
+   VOICE
+═══════════════════════════════════════════════ */
+const voiceBtn = document.getElementById('voiceBtn');
+let recognition = null;
+
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-IN';
+  recognition.continuous = false;
+
+  recognition.onresult = e => {
+    const t = e.results[0][0].transcript;
+    userInput.value = t;
+    autoResize(userInput);
+    updateCount(userInput);
+    sendMessage();
+    voiceBtn.classList.remove('recording');
+  };
+  recognition.onend = () => { voiceBtn.classList.remove('recording'); };
+}
+
+function toggleVoice() {
+  if (!recognition) return;
+  voiceBtn.classList.add('recording');
+  recognition.start();
+}
+
+/* ═══════════════════════════════════════════════
+   STATIC URL (injected server-side for JS)
+═══════════════════════════════════════════════ */
+const STATIC_4 = "{% static '4.png' %}";
+
+/* ── Auto-load demo if no history ── */
+{% if not history %}
+window.addEventListener('DOMContentLoaded', () => setTimeout(loadDemo, 700));
+{% endif %}
+</script>
+
+</body>
+</html>
