@@ -299,16 +299,18 @@
             </div>
             <div class="lawyer-meta-row">📍 {{ case.lawyer.city }}, {{ case.lawyer.state }}</div>
             <div class="lawyer-meta-row">✉️ {{ case.lawyer.user.email }}</div>
-
             {% if case.status != 'closed' %}
             <a href="{% url 'case_chat' case.pk %}" class="chat-btn">
-              💬 Chat with Lawyer
+                💬 Chat with Lawyer
             </a>
             {% else %}
             <div style="margin-top:12px;padding:9px;border-radius:10px;background:var(--card2);text-align:center;font-size:12px;color:var(--muted);border:1px solid var(--border2);">
               Case closed — chat disabled
             </div>
-            {% endif %}
+            <a href="{% url 'rate_lawyer' case.pk %}" class="chat-btn" style="margin-top:8px;background:#0ca696;color:#fff;">
+               ⭐ Rate Your Lawyer
+              </a>
+              {% endif %}
           </div>
         </div>
 
