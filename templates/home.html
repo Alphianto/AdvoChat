@@ -470,10 +470,13 @@
         💬
       </a>
 
-      <!-- Bell icon with unread notification dot -->
-      <div class="nav-icon-btn bell-btn" title="Notifications" onclick="window.location='/notifications/'">
+      <!-- Bell icon — lawyers go to inbox, clients go to notifications -->
+      {% if user.role == 'lawyer' %}
+      <div class="nav-icon-btn bell-btn" title="Notifications" onclick="window.location='/lawyers/inbox/'">
+      {% else %}
+      <div class="nav-icon-btn bell-btn" title="Notifications" onclick="window.location='/accounts/notifications/'">
+      {% endif %}
         🔔
-        {# Show red dot if there are unread notifications #}
         {% if unread_notifications_count > 0 %}
           <span class="notif-badge"></span>
         {% else %}
@@ -489,6 +492,10 @@
           <div class="avatar-btn" onclick="toggleDropdown()" title="{{ user.username }}">
             <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}">
           </div>
+        {% elif user.role == 'lawyer' and user.lawyerprofile.profile_photo %}
+          <div class="avatar-btn" onclick="toggleDropdown()" title="{{ user.username }}">
+            <img src="{{ user.lawyerprofile.profile_photo.url }}" alt="{{ user.username }}">
+          </div>
         {% else %}
           <div class="avatar-default" onclick="toggleDropdown()" title="{{ user.username }}">
             👤
@@ -503,6 +510,8 @@
             <div class="dd-avatar">
               {% if user.profile_photo %}
                 <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}">
+              {% elif user.role == 'lawyer' and user.lawyerprofile.profile_photo %}
+                <img src="{{ user.lawyerprofile.profile_photo.url }}" alt="{{ user.username }}">
               {% else %}
                 👤
               {% endif %}
@@ -537,7 +546,11 @@
               <span class="dd-icon">💬</span> AI Chatbot
             </a>
 
-            <a href="/notifications/" class="dd-link">
+            {% if user.role == 'lawyer' %}
+            <a href="/lawyers/inbox/" class="dd-link">
+            {% else %}
+            <a href="/accounts/notifications/" class="dd-link">
+            {% endif %}
               <span class="dd-icon">🔔</span> Notifications
               {% if unread_notifications_count > 0 %}
                 <span style="margin-left:auto;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;">
@@ -549,7 +562,7 @@
             <div class="dd-divider"></div>
 
             <!-- Logout -->
-            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            <form method="post" action="/accounts/logout/" style="margin:0;">
               {% csrf_token %}
               <button type="submit" class="dd-link logout">
                 <span class="dd-icon">🚪</span> Logout
@@ -564,8 +577,8 @@
 
     <!-- ── LOGGED OUT ── -->
     <div class="nav-cta">
-      <a href="{% url 'login' %}" class="btn-nav-login">Login</a>
-      <a href="{% url 'register' %}" class="btn-nav-reg">Register Free</a>
+      <a href="/accounts/login/" class="btn-nav-login">Login</a>
+      <a href="/accounts/register/" class="btn-nav-reg">Register Free</a>
     </div>
 
   {% endif %}
@@ -587,17 +600,21 @@
   {% if user.is_authenticated %}
     <a href="/accounts/profile/">👤 My Profile</a>
     <a href="{% url 'chat_page' %}">💬 AI Chatbot</a>
-    <a href="/notifications/">🔔 Notifications</a>
+    {% if user.role == 'lawyer' %}
+    <a href="/lawyers/inbox/">🔔 Notifications</a>
+    {% else %}
+    <a href="/accounts/notifications/">🔔 Notifications</a>
+    {% endif %}
     <div class="mob-div"></div>
-    <form method="post" action="{% url 'logout' %}" style="margin:0;">
+    <form method="post" action="/accounts/logout/" style="margin:0;">
       {% csrf_token %}
       <button type="submit" style="width:100%;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;">
         🚪 Logout
       </button>
     </form>
   {% else %}
-    <a href="{% url 'login' %}" style="border:1.5px solid rgba(255,255,255,0.18);border-radius:10px;">🔑 Login</a>
-    <a href="{% url 'register' %}" class="mob-reg">Register Free →</a>
+    <a href="/accounts/login/" style="border:1.5px solid rgba(255,255,255,0.18);border-radius:10px;">🔑 Login</a>
+    <a href="/accounts/register/" class="mob-reg">Register Free →</a>
   {% endif %}
 </div>
 
@@ -617,12 +634,17 @@
 
     <div class="hero-btns">
       {% if user.is_authenticated %}
-        <a href="{% url 'chat_page' %}" class="btn-primary-hero">💬 Open Chatbot</a>
-        {% if user.role == 'user' %}
-          <a href="/lawyers/" class="btn-outline-hero">👨‍⚖️ Find a Lawyer →</a>
+        {% if user.role == 'lawyer' %}
+          <a href="{% url 'chat_page' %}" class="btn-primary-hero"><img src="{% static '1.png' %}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;">Start Chat</a>
+          <a href="{% url 'lawyer_dashboard' %}" class="btn-outline-hero">📊 Dashboard →</a>
+        {% elif user.role == 'client' %}
+          <a href="{% url 'chat_page' %}" class="btn-primary-hero"><img src="{% static '6.png' %}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;">Start Chat</a>
+          <a href="{% url 'client_dashboard' %}" class="btn-outline-hero">📊 Dashboard →</a>
+        {% else %}
+          <a href="{% url 'chat_page' %}" class="btn-primary-hero"><img src="{% static '1.png' %}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;">Open Chatbot</a>
         {% endif %}
       {% else %}
-        <a href="{% url 'register' %}" class="btn-primary-hero">💬 Get Legal Help Free</a>
+        <a href="/accounts/register/" class="btn-primary-hero"><img src="{% static '1.png' %}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;">Get Legal Help Free</a>
         <a href="/lawyers/register/" class="btn-outline-hero">👨‍⚖️ I'm a Lawyer →</a>
       {% endif %}
     </div>
@@ -692,7 +714,7 @@
       <div class="role-icon">👤</div>
       <div class="role-title">Citizens</div>
       <div class="role-desc">Get instant answers to your legal questions about FIR filing, divorce, consumer rights, cyber crime, property disputes and much more — completely free.</div>
-      <a href="{% url 'register' %}" class="role-btn blue">Register as User →</a>
+      <a href="/accounts/register/" class="role-btn blue">Register as User →</a>
     </div>
     <div class="role-card lawyer">
       <span class="role-tag tag-teal">Advocate</span>
@@ -721,7 +743,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'chat_page' %}" class="btn-primary-hero" style="font-size:14px;padding:13px 28px;">💬 Open Chatbot</a>
       {% else %}
-        <a href="{% url 'register' %}" class="btn-primary-hero" style="font-size:14px;padding:13px 28px;">💬 Try the Chatbot Free</a>
+        <a href="/accounts/register/" class="btn-primary-hero" style="font-size:14px;padding:13px 28px;">💬 Try the Chatbot Free</a>
       {% endif %}
     </div>
 
