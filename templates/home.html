@@ -516,7 +516,11 @@
           <!-- Links -->
           <div class="dd-links">
             {% if user.role == 'lawyer' %}
-              <a href="/lawyers/dashboard/" class="dd-link">
+              <a href="{% url 'lawyer_dashboard' %}" class="dd-link">
+                <span class="dd-icon">📊</span> Dashboard
+              </a>
+            {% elif user.role == 'client' %}
+              <a href="{% url 'client_dashboard' %}" class="dd-link">
                 <span class="dd-icon">📊</span> Dashboard
               </a>
             {% elif user.role == 'admin' %}

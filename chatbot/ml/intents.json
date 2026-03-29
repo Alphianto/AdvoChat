@@ -10,10 +10,9 @@
         "I need help", "Can you help", "Are you there"
       ],
       "responses": [
-        "Hello! I'm AdvoChat, your free AI legal assistant. How can I help you today?",
-        "Hi there! I'm here to answer your legal questions about Indian law. What's on your mind?",
-        "Namaste! I'm AdvoChat. Ask me about FIR, bail, divorce, consumer rights, or any legal matter.",
-        "Hello! Feel free to ask me any legal question — I'm here to help."
+        "Hello! I'm AdvoChat, your free AI legal assistant powered by Indian law. I can help with FIR, bail, divorce, consumer rights, property disputes, cyber crime, and more. What can I help you with today?",
+        "Namaste! I'm AdvoChat — your 24/7 legal companion. Ask me anything about Indian law, the new Bharatiya Nyaya Sanhita (BNS), or your rights as a citizen.",
+        "Hi there! I'm here to help you navigate Indian law with clarity. Whether it's a criminal matter, family dispute, or consumer issue — just ask."
       ]
     },
     {
@@ -25,9 +24,9 @@
         "See you later", "Catch you later", "Signing off", "Done for now"
       ],
       "responses": [
-        "Goodbye! Stay informed about your rights. Feel free to return anytime.",
+        "Goodbye! Stay informed about your rights — knowledge is your best defence. Feel free to return anytime.",
         "Take care! Justice begins with awareness. Come back if you have more questions.",
-        "Bye! Remember — knowing your rights is the first step to protecting them."
+        "Bye! Remember — knowing your rights under the BNS and Indian law is the first step to protecting them."
       ]
     },
     {
@@ -41,9 +40,8 @@
       ],
       "responses": [
         "You're welcome! Stay aware of your legal rights. Feel free to ask anything else.",
-        "Happy to help! Justice begins with awareness.",
-        "Glad I could assist! If you have more questions, I'm always here.",
-        "Of course! Don't hesitate to reach out again."
+        "Happy to help! Justice begins with awareness. If you need to speak with a lawyer, use the Find a Lawyer section.",
+        "Glad I could assist! Don't hesitate to reach out again."
       ]
     },
     {
@@ -52,18 +50,15 @@
         "How to file FIR", "What is FIR", "FIR process", "register a complaint",
         "police complaint", "first information report", "file a police report",
         "how do I report a crime", "police refusing to file FIR",
-        "what if police won't take my complaint", "zero FIR", "e-FIR",
+        "what if police wont take my complaint", "zero FIR", "e-FIR",
         "FIR online", "where to file FIR", "file FIR against someone",
         "complaint at police station", "section 154 CrPC", "cognizable offence FIR",
-        "what documents needed for FIR", "FIR copy free", "FIR registration rights",
-        "police not registering complaint", "complaint against theft",
-        "report robbery to police", "how to complain about crime",
-        "can I file FIR online", "FIR for cheating case"
+        "FIR copy free", "FIR registration rights", "police not registering complaint",
+        "complaint against theft", "report robbery to police", "can I file FIR online",
+        "FIR for cheating case", "how to complain about crime"
       ],
       "responses": [
-        "An FIR (First Information Report) can be filed at your nearest police station for cognizable offences.\n\n**How to file:**\n• Visit the police station with jurisdiction over the crime area\n• Narrate the incident to the SHO (Station House Officer)\n• You're entitled to a **free copy** under Section 154 CrPC\n\n**If police refuse:**\n• Send a written complaint to the Superintendent of Police\n• File a private complaint under Section 156(3) CrPC before a Magistrate\n• File a Zero FIR at any police station if the crime happened elsewhere\n\n⚠️ Consult a lawyer for guidance specific to your case.",
-        "To file an FIR, go to the police station that has jurisdiction over where the crime occurred. You have the right to a free copy of the FIR under Section 154 CrPC. If police refuse, escalate to the SP or file under Section 156(3) CrPC. You can also file a Zero FIR at any station regardless of jurisdiction.",
-        "You can also file an e-FIR online on many state police portals for certain offences. For serious crimes, visit the station directly. Remember — filing a false FIR is a punishable offence under Section 182 IPC."
+        "I understand this can feel overwhelming — but you have clear rights here, and the process is straightforward.\n\nThe Law (BNSS 2023):\nUnder Section 173 BNSS (replaces Section 154 CrPC), every police officer is legally bound to register your FIR for a cognizable offence. Refusal is now a punishable offence for the officer. Zero FIR allows you to file at ANY police station, not just the one with jurisdiction, and they must transfer it within 15 days. You are entitled to a free copy of your FIR immediately.\n\nWhat to do right now:\n1. Visit the nearest police station and narrate the incident clearly to the SHO.\n2. If they refuse, escalate to the Superintendent of Police in writing.\n3. File a complaint under Section 175(3) BNSS before a Magistrate if police still refuse.\n4. Keep a written record with date, time, and officer name.\n\nYou can also file an e-FIR online on most state police portals for certain offences.\n\n⚠️ Filing a false FIR is punishable under BNS Section 248."
       ]
     },
     {
@@ -74,15 +69,27 @@
         "bail rejected", "bail conditions", "how to apply for bail",
         "bail for bailable offence", "bail for non-bailable offence",
         "surety for bail", "bail bond", "who grants bail", "sessions court bail",
-        "high court bail", "police station bail", "section 437", "section 438",
-        "section 439 CrPC", "arrested without warrant", "custody rights",
-        "can I get bail", "bail for my husband", "bail application format",
-        "how long can police hold me", "police custody period"
+        "high court bail", "police station bail", "arrested without warrant",
+        "custody rights", "can I get bail", "bail for my husband",
+        "how long can police hold me", "police custody period",
+        "section 437", "section 438", "section 439"
       ],
       "responses": [
-        "Bail is temporary release from custody pending trial.\n\n**Types of Bail (CrPC):**\n• **Regular Bail** (Section 437/439) — after arrest, filed in Magistrate/Sessions Court\n• **Anticipatory Bail** (Section 438) — before arrest, filed in Sessions/High Court\n• **Interim Bail** — temporary relief until the regular bail hearing\n• **Default Bail** (Section 167) — if chargesheet not filed within 60/90 days\n\n**Key points:**\n• Bailable offences → police must grant bail\n• Non-bailable offences → court decides based on evidence and circumstances\n• A surety (person who guarantees your presence) is usually required\n\n⚠️ Contact a qualified lawyer immediately after arrest.",
-        "For anticipatory bail (Section 438 CrPC), you must approach the Sessions Court or High Court before arrest. Once granted, police cannot arrest you for that offence without following due process. Carry the order at all times.",
-        "Police can hold you in custody for a maximum of 24 hours before producing you before a Magistrate. The Magistrate can extend remand up to 15 days (judicial custody). After 60 days (serious offences) or 90 days (certain cases), you become eligible for default bail under Section 167(2) CrPC."
+        "Being arrested or fearing arrest is terrifying — let me walk you through your rights clearly.\n\nThe Law (BNSS 2023 — replaces CrPC):\nRegular Bail is under Section 480/483 BNSS (after arrest, filed in Magistrate or Sessions Court). Anticipatory Bail is under Section 482 BNSS (before arrest, filed in Sessions Court or High Court). Default Bail under Section 187(2) BNSS applies if a chargesheet is not filed within 60 or 90 days. For bailable offences, police must grant bail at the station itself. For non-bailable offences, only a court can grant bail. You cannot be held for more than 24 hours without being produced before a Magistrate.\n\nWhat to do right now:\n1. Contact a criminal defence lawyer immediately — do not speak to police without one.\n2. If already arrested, demand to inform a family member — this is your right under Section 47 BNSS.\n3. Ask for bail at the police station itself for bailable offences.\n4. For non-bailable offences, your lawyer files a bail application in Sessions Court.\n\n⚠️ Never sign any document at the police station without reading it carefully."
+      ]
+    },
+    {
+      "tag": "hit_and_run",
+      "patterns": [
+        "I caused an accident and fled", "hit and run", "I drove away after accident",
+        "accident and ran away", "I fled the scene", "accidentally hit someone",
+        "car accident and escaped", "will I be arrested for accident",
+        "I panicked and left accident scene", "ran away from accident",
+        "drove away after hitting someone", "accident fleeing punishment",
+        "I ran a red light and hit someone", "caused accident drunk driving fled"
+      ],
+      "responses": [
+        "First — take a breath. What happened is serious, but you still have options if you act now.\n\nThe Law (BNS 2023 — Hit and Run Changed Drastically):\nIndia's new BNS introduced a specific hit-and-run law far stricter than the old IPC. If you caused death and stayed at the scene and reported it — BNS Section 106(1) — punishment is up to 5 years. If you caused death and fled the scene without reporting — BNS Section 106(2) — punishment is up to 10 years. Section 106(2) is Non-Bailable, meaning you cannot get bail at the police station. The old IPC Section 304A had a maximum of only 2 years. Additional charges may include rash driving under BNS Section 281, causing hurt under BNS Section 125(a), and causing grievous hurt under BNS Section 125(b).\n\nWhat you must do RIGHT NOW:\n1. Call a criminal lawyer before calling police — let them contact police on your behalf and arrange surrender.\n2. Do not repair the car — this is tampering with evidence and a separate offence.\n3. Stay off social media — anything posted can and will be used against you in court.\n4. Write down everything — your exact state of mind, what happened — for your lawyer.\n\nCourts are significantly more lenient toward people who surrender through a lawyer within 24 hours versus those who are caught later. If someone was injured, every hour of delay makes it worse.\n\n⚠️ Do not wait. The sooner you act through a lawyer, the better your outcome."
       ]
     },
     {
@@ -93,17 +100,16 @@
         "divorce in India", "how long does divorce take", "divorce procedure",
         "one-sided divorce", "divorce without consent", "legal separation",
         "divorce grounds", "how to file divorce petition", "family court",
-        "divorce lawyer needed", "divorce on grounds of cruelty",
-        "divorce due to adultery", "desertion divorce", "divorce alimony",
-        "maintenance after divorce", "child custody after divorce",
-        "divorce documents required", "Hindu divorce law", "Muslim divorce",
+        "divorce on grounds of cruelty", "divorce due to adultery",
+        "desertion divorce", "divorce alimony", "maintenance after divorce",
+        "child custody after divorce", "Hindu divorce law", "Muslim divorce",
         "triple talaq", "Christian divorce", "annulment vs divorce",
-        "how to end marriage legally", "divorce with children"
+        "how to end marriage legally", "divorce with children",
+        "husband cheated divorce", "wife wants divorce", "I want divorce",
+        "need divorce from husband", "need divorce from wife"
       ],
       "responses": [
-        "In India, divorce is governed by personal laws:\n\n**For Hindus/Sikhs/Jains/Buddhists** — Hindu Marriage Act 1955\n**For Muslims** — Muslim Personal Law / Muslim Women Protection Act\n**For Christians** — Indian Divorce Act 1869\n**For others** — Special Marriage Act 1954\n\n**Routes:**\n• **Mutual Consent** (Section 13B HMA) — both agree; 6-month cooling period; simplest route\n• **Contested Divorce** — file on grounds: cruelty, desertion (2+ years), adultery, mental illness\n\n**Process:** File petition → Court notice → Mediation → Hearing → Decree Absolute\n\n⚠️ Hire a family lawyer. Cases often take 1–3 years.",
-        "For mutual consent divorce, both parties file a joint petition in Family Court. After 6 months (cooling period), if both still agree, the court passes a decree. The Supreme Court can waive the cooling period in special circumstances.",
-        "Alimony/maintenance can be claimed under Section 25 HMA or Section 125 CrPC. Child custody is decided based on the best interests of the child. Shared custody is increasingly common in Indian courts."
+        "I am sorry you are going through this — it is one of the most difficult experiences anyone faces. Let me help you understand your options clearly.\n\nThe Law:\nDivorce in India is governed by personal laws. For Hindus, Sikhs, Jains, and Buddhists it is the Hindu Marriage Act 1955. For Muslims it is Muslim Personal Law and the Muslim Women Protection of Rights Act 2019. For Christians it is the Indian Divorce Act 1869. For all others it is the Special Marriage Act 1954.\n\nYour Routes:\nMutual Consent under Section 13B HMA — both parties agree, file a joint petition, 6-month cooling period which can be waived in extreme cases. This is the fastest route taking 6 to 18 months. Contested Divorce — file on grounds of cruelty (physical or mental), adultery, desertion for 2 or more continuous years, mental illness, or communicable disease.\n\nFinancial Rights:\nPermanent alimony under Section 25 HMA. Interim maintenance during proceedings under Section 24 HMA. Your Stree-Dhan — personal jewelry and gifts — cannot be withheld. Under BNS Section 316 (old IPC 406), withholding Stree-Dhan is punishable by up to 5 years.\n\nWhat to do right now:\n1. Consult a family lawyer — many offer free first consultations.\n2. Secure your financial documents — bank statements, property papers, joint accounts.\n3. Document evidence of cruelty or adultery if applicable.\n4. Do not vacate the shared home without legal advice — it weakens your position.\n\n⚠️ Child custody is decided based on the best interests of the child. Courts increasingly prefer joint custody arrangements."
       ]
     },
     {
@@ -114,15 +120,14 @@
         "my husband beats me", "mental cruelty by husband", "verbal abuse spouse",
         "in-laws harassment", "dowry harassment", "how to file DV case",
         "protection order", "restraining order", "how to leave abusive husband",
-        "domestic abuse helpline", "shelter for abused women", "divorce due to abuse",
-        "emotional abuse by partner", "I am being abused", "my wife is being abused",
-        "how to protect myself from violent spouse", "domestic violence complaint",
-        "498A IPC", "dowry demand", "harassment for dowry"
+        "domestic abuse helpline", "shelter for abused women",
+        "emotional abuse by partner", "I am being abused",
+        "harassment for dowry", "498A IPC", "dowry demand",
+        "husband threatens me", "afraid of husband", "scared of partner",
+        "my wife is abusing me", "partner is violent"
       ],
       "responses": [
-        "Under the **Protection of Women from Domestic Violence Act 2005**, you can seek immediate protection.\n\n**Relief available:**\n• **Protection Order** — court order stopping the abuser from contacting or harming you\n• **Residence Order** — right to stay in the shared home even if not the owner\n• **Custody Order** — interim custody of children\n• **Monetary Relief** — maintenance, loss of earnings, medical expenses\n\n**How to file:**\n• Approach a Protection Officer in your district\n• File a complaint at the nearest police station\n• Contact a lawyer or NGO for free legal aid\n\n**Helplines:** Women — **1091** | Domestic Violence — **181** | Police — **100**\n\n⚠️ If you are in immediate danger, call 100 first.",
-        "For dowry harassment, Section 498A IPC (cruelty by husband/in-laws) and Section 304B IPC (dowry death) are applicable. An FIR can be filed at any police station. The offence is cognizable and non-bailable.",
-        "You can approach the nearest Mahila Thana (Women's Police Station) or District Legal Services Authority (DLSA) for free legal assistance. Many states also have Short Stay Homes for women fleeing abuse."
+        "You are not alone, and what is happening to you is not your fault. You have powerful legal protections — and you can act on them today.\n\nThe Law (Protection of Women from Domestic Violence Act 2005 + BNS 2023):\nImmediate relief available includes a Protection Order which is a court order preventing the abuser from contacting or approaching you, a Residence Order giving you the right to stay in the shared home even if it is not in your name, a Custody Order for temporary custody of children, and Monetary Relief covering maintenance, medical expenses, and loss of earnings.\n\nUnder BNS 2023, BNS Section 85 (old IPC 498A) punishes cruelty by husband or in-laws with up to 3 years imprisonment and this is a Non-Bailable offence. BNS Section 86 specifically defines cruelty to include mental abuse causing breakdown. BNS Section 316 (old IPC 406) covers withholding Stree-Dhan and punishment has been increased from 3 to 5 years.\n\nFor Dowry Harassment, BNS Section 85 allows a direct complaint at the police station and the Dowry Prohibition Act 1961 makes giving or taking dowry a crime.\n\nWhat to do right now:\n1. Call Women Helpline: 1091 or 181 — 24 hours, free, confidential.\n2. Call Police: 100 if in immediate danger.\n3. Approach a Protection Officer at your District Magistrate office.\n4. Collect evidence — photos of injuries, threatening messages, medical reports.\n\n⚠️ You can file a complaint even if you are still living with the abuser. The law protects you regardless of your current living situation."
       ]
     },
     {
@@ -133,37 +138,13 @@
         "online shopping fraud", "wrong product delivered", "service not delivered",
         "company not refunding", "how to file consumer complaint", "consumer forum",
         "consumer protection act", "unfair trade practice", "fake product",
-        "misleading advertisement", "overcharging", "how to complain to consumer court",
-        "national consumer helpline", "online consumer complaint",
-        "company cheated me", "warranty not honoured", "insurance claim rejected",
-        "hospital negligence", "restaurant overcharged", "telecom complaint",
-        "electricity complaint", "bank dispute", "e-commerce refund",
-        "amazon flipkart complaint", "product not as described"
+        "misleading advertisement", "overcharging", "amazon flipkart complaint",
+        "insurance claim rejected", "hospital negligence", "restaurant overcharged",
+        "bank dispute", "e-commerce refund", "product not as described",
+        "warranty not honoured", "telecom complaint", "electricity complaint"
       ],
       "responses": [
-        "Under the **Consumer Protection Act 2019**, you can file a complaint for defective goods or deficient services.\n\n**Where to file based on claim amount:**\n• **District Consumer Commission** — up to ₹50 lakh\n• **State Consumer Commission** — ₹50 lakh to ₹2 crore\n• **National Consumer Commission** — above ₹2 crore\n\n**How to file online:** consumerhelpline.gov.in or CONFONET portal\n**National Helpline:** 1800-11-4000 (free)\n\n**No lawyer required** for complaints below ₹5 lakh. You can represent yourself.\n\n⚠️ Keep all bills, receipts, screenshots, and communication as evidence.",
-        "For online shopping fraud (Amazon, Flipkart, etc.), first raise a complaint on the platform. If unresolved in 30 days, file with the consumer forum. The E-Commerce Rules 2020 require platforms to have a grievance officer.",
-        "For insurance claim rejections, first appeal to the Insurance Company's grievance cell. If still unresolved, approach the Insurance Ombudsman (free service) or the consumer forum. IRDAI helpline: 155255."
-      ]
-    },
-    {
-      "tag": "property_dispute",
-      "patterns": [
-        "property dispute", "land dispute", "illegal possession", "property rights",
-        "encroachment", "property fraud", "neighbour encroaching my land",
-        "illegal construction", "trespassing on my land", "property title dispute",
-        "forged property documents", "benami property", "property inheritance dispute",
-        "ancestral property rights", "partition of property", "joint property dispute",
-        "landlord tenant dispute", "eviction notice", "rent dispute",
-        "illegal eviction", "property registration", "sale deed dispute",
-        "khata mutation", "property tax dispute", "boundary dispute",
-        "how to claim my property", "property stuck in litigation",
-        "real estate fraud", "builder not giving possession", "RERA complaint"
-      ],
-      "responses": [
-        "Property disputes can be resolved through civil courts.\n\n**Common remedies:**\n• **Suit for Declaration** — to establish title/ownership\n• **Suit for Injunction** — to stop illegal construction or encroachment\n• **Suit for Possession** — to recover possession of your property\n• **Partition Suit** — to divide joint/ancestral property\n\n**Evidence to gather:** Sale deed, registry, khata, tax receipts, mutation records, survey maps\n\n**First step:** Send a legal notice to the other party via a lawyer — often resolves disputes before going to court.\n\n⚠️ Property disputes can take years. Consider mediation first.",
-        "For builder/developer disputes (flat not delivered, construction delays), file a complaint with **RERA (Real Estate Regulatory Authority)** of your state. RERA orders are faster than civil courts. Website: rera.gov.in",
-        "For benami property transactions (property held in another's name to evade taxes), report to the Income Tax Department under the Prohibition of Benami Property Transactions Act 1988. You can also file a complaint with PMLA enforcement directorate."
+        "You have been wronged as a consumer — and the law gives you strong tools to get justice quickly.\n\nThe Law (Consumer Protection Act 2019):\nThis replaced the old 1986 Act and is significantly more powerful. District Consumer Commission handles claims up to Rs 50 lakh and typically resolves in 3 to 6 months. State Consumer Commission handles Rs 50 lakh to Rs 2 crore and typically takes 6 to 12 months. National Consumer Commission handles above Rs 2 crore.\n\nKey rights under the 2019 Act include the ability to file online at consumerhelpline.gov.in, no lawyer required for claims under Rs 5 lakh so you can represent yourself, and e-commerce companies must respond to complaints within 48 hours under E-Commerce Rules 2020. National Consumer Helpline is 1800-11-4000 and is free. For insurance rejections use the IRDAI Ombudsman at 155255. For bank disputes use the RBI Banking Ombudsman.\n\nWhat to do right now:\n1. Send a formal legal notice to the company first — they have 30 days to respond.\n2. If no response, file at consumerhelpline.gov.in or the nearest Consumer Commission.\n3. Gather all evidence — bills, screenshots, emails, order IDs, delivery photos.\n\n⚠️ You can claim compensation for mental harassment and litigation costs in addition to the basic refund amount."
       ]
     },
     {
@@ -178,12 +159,11 @@
         "revenge porn", "fake profile created", "online scam",
         "investment fraud online", "crypto scam", "job fraud online",
         "matrimonial fraud", "KYC fraud", "screen share fraud",
-        "how to report cybercrime", "cyber helpline"
+        "how to report cybercrime", "cyber helpline", "someone using my photos online",
+        "fake Instagram profile using my photos"
       ],
       "responses": [
-        "Report cybercrime immediately through official channels:\n\n**Online:** cybercrime.gov.in (for financial fraud and online crimes)\n**Helpline:** Call **1930** (National Cyber Crime Helpline — 24/7)\n**Police:** File FIR at local police station / Cyber Crime Cell\n\n**For financial fraud:** Call 1930 immediately and report through cybercrime.gov.in to freeze the transaction\n\n**Laws applicable:**\n• IT Act 2000 — hacking, data theft, offensive content\n• IPC Section 66A-67 — online abuse, obscene content\n• IPC Section 354D — cyber stalking\n\n⚠️ Preserve all evidence: screenshots, URLs, phone numbers, transaction IDs before reporting.",
-        "For UPI/bank fraud, call your bank's helpline immediately to block the transaction. Then call 1930 within the golden hour — this activates a system to freeze the fraudulent account before money is withdrawn.",
-        "For sextortion or morphed images, report at cybercrime.gov.in under the 'Women and Child' category. The portal is confidential. Also report to the platform (Facebook, Instagram) for immediate content removal."
+        "This is serious — but act fast. The first 1 to 2 hours are critical especially for financial fraud.\n\nThe Law (IT Act 2000 + BNS 2023):\nHacking and data theft falls under IT Act Section 66 with up to 3 years imprisonment and Rs 5 lakh fine. Identity theft is IT Act Section 66C with up to 3 years and Rs 1 lakh fine. Online stalking is BNS Section 77 (old IPC 354D) with up to 3 to 5 years. Morphed images and sextortion fall under IT Act Section 67 plus BNS Section 77 with up to 5 to 7 years. UPI and OTP fraud falls under IT Act Section 66D plus BNS Section 318 with up to 7 years.\n\nFor Financial Fraud — Golden Hour Actions:\n1. Call 1930 immediately — National Cyber Crime Financial Helpline — they can freeze the fraudulent account.\n2. Report at cybercrime.gov.in and select Financial Fraud for priority handling.\n3. Call your bank immediately to block the transaction.\n\nFor Sextortion or Morphed Images:\n1. Report at cybercrime.gov.in under Women and Child category — this is completely confidential.\n2. Report to the platform (Instagram, Facebook) for emergency content removal.\n3. Do NOT pay the blackmailer — payment never stops the harassment, it escalates it.\n\nFor Fake Profiles or Stalking:\n1. Screenshot everything before reporting or blocking.\n2. File FIR at local Cyber Crime Cell.\n3. Get a court order for platform takedown if needed.\n\n⚠️ Preserve all digital evidence — screenshots, transaction IDs, phone numbers — before doing anything else."
       ]
     },
     {
@@ -197,13 +177,32 @@
         "POSH Act", "hostile work environment", "illegal deduction from salary",
         "contract worker rights", "notice period dispute", "employment bond",
         "how to file labour complaint", "labour court", "labour commissioner",
-        "industrial tribunal", "retrenchment compensation", "layoff rights",
-        "minimum wage not paid", "maternity benefit denied", "work from home rights"
+        "retrenchment compensation", "layoff rights", "minimum wage not paid",
+        "maternity benefit denied", "employer threatening to fire me",
+        "my employer has not paid salary", "company not paying salary",
+        "employer not paying for 3 months"
       ],
       "responses": [
-        "Indian labour law protects workers across sectors.\n\n**For salary disputes:**\n• File a complaint with the **Labour Commissioner** of your district\n• Approach the **Labour Court** under Industrial Disputes Act 1947\n• Also file under **Payment of Wages Act 1936**\n\n**For wrongful termination:**\n• Notice period must be given (usually 30-90 days as per contract)\n• Retrenchment compensation = 15 days' salary per year of service\n\n**For PF/ESI issues:**\n• PF: Raise complaint on **epfindia.gov.in** or call 1800-118-005\n• ESI: Approach the nearest ESIC office\n\n**Gratuity:** Payable after 5 years of continuous service under Payment of Gratuity Act 1972.\n\n⚠️ Consult a labour lawyer before taking legal action.",
-        "For sexual harassment at workplace (POSH Act 2013), file a complaint with your company's Internal Complaints Committee (ICC). If the company has no ICC, approach the Local Complaints Committee (LCC) at the District level. The employer is legally required to have an ICC if there are 10+ employees.",
-        "Under the Maternity Benefit Act 1961 (amended 2017), women are entitled to 26 weeks of paid maternity leave. Denial of this is a punishable offence. File a complaint with the Labour Department or approach a court for injunction."
+        "I understand how stressful this is — your livelihood is at stake. You have strong legal protections. Here is exactly what applies.\n\nThe Law:\nFor unpaid salary, the Payment of Wages Act 1936 requires employers to pay within 7 days for small establishments or 10 days for others after the wage period ends. You can file a free complaint with the Labour Commissioner of your district — no lawyer needed. The Labour Court under the Industrial Disputes Act 1947 handles disputed amounts.\n\nFor wrongful termination, a notice period is mandatory — usually 30 to 90 days as per your contract. Retrenchment compensation equals 15 days salary for every completed year of service. If terminated without cause, you can file under the Industrial Disputes Act and claim reinstatement or compensation.\n\nFor PF issues, file a grievance at epfindia.gov.in or call 1800-118-005 which is free. For ESI, approach the nearest ESIC office with salary slips. For gratuity, it is payable after 5 years of continuous service under the Payment of Gratuity Act 1972. The formula is: Last drawn salary multiplied by 15 multiplied by years of service, divided by 26.\n\nFor POSH Act (sexual harassment at workplace), file a complaint with your company's Internal Complaints Committee. All companies with 10 or more employees are legally required to have one.\n\nWhat to do right now:\n1. Send a written complaint to HR by email — create a paper trail immediately.\n2. File with the Labour Commissioner — free, no lawyer needed for basic disputes.\n3. For PF and ESI, use online portals — faster than courts.\n\n⚠️ Do not resign before filing your complaint — resignation may significantly affect your legal standing and compensation rights."
+      ]
+    },
+    {
+      "tag": "property_dispute",
+      "patterns": [
+        "property dispute", "land dispute", "illegal possession", "property rights",
+        "encroachment", "property fraud", "neighbour encroaching my land",
+        "illegal construction", "trespassing on my land", "property title dispute",
+        "forged property documents", "benami property", "property inheritance dispute",
+        "ancestral property rights", "partition of property", "joint property dispute",
+        "landlord tenant dispute", "eviction notice", "rent dispute",
+        "illegal eviction", "property registration", "sale deed dispute",
+        "khata mutation", "property tax dispute", "boundary dispute",
+        "how to claim my property", "builder not giving possession", "RERA complaint",
+        "landlord locked my house", "thrown out of house", "evicted illegally",
+        "landlord threw my belongings outside"
+      ],
+      "responses": [
+        "Property disputes are deeply stressful — especially when your home is involved. You have strong legal remedies available.\n\nFor Illegal Eviction or Landlord Locking House:\nA landlord cannot evict you without a court order. This is illegal regardless of any rent arrears. File a complaint with the Rent Control Authority or Rent Tribunal immediately. File an FIR under BNS Section 329 (Criminal Trespass) against the landlord. Apply for an injunction in Civil Court to restore possession — courts grant this very quickly in clear cases.\n\nFor Encroachment or Boundary Disputes:\nFile a civil suit for injunction to stop further encroachment and for declaration of title. Gather sale deed, revenue records, survey maps, tax receipts, and khata. Send a legal notice first — many cases resolve without going to court.\n\nFor Builder Not Giving Possession:\nFile with RERA — Real Estate Regulatory Authority — of your state at rera.gov.in. RERA orders are typically delivered in 60 to 90 days, far faster than civil courts. You can claim compensation for delay at the agreed interest rate.\n\nFor Ancestral Property or Partition:\nFile a partition suit in Civil Court. The Hindu Succession Act 2005 gives daughters equal rights in ancestral property.\n\nWhat to do right now:\n1. Send a legal notice to the other party through a lawyer.\n2. File with RERA for builder disputes or Rent Tribunal for tenant disputes for faster relief.\n3. For criminal acts like illegal eviction or forged documents — file an FIR at the police station.\n\n⚠️ Never vacate your property voluntarily during a dispute — it significantly weakens your legal position."
       ]
     },
     {
@@ -219,9 +218,7 @@
         "information not given under RTI", "RTI portal India"
       ],
       "responses": [
-        "Under the **RTI Act 2005**, any citizen can request information from public authorities.\n\n**How to file:**\n• Write an application to the **Public Information Officer (PIO)** of the relevant department\n• Pay a fee of **₹10** (BPL card holders: free) by IPO/DD/court fee stamp\n• Online filing at **rtionline.gov.in** (Central Govt departments)\n\n**Response time:** 30 days (48 hours if life/liberty is involved)\n\n**If no reply or unsatisfied:**\n1. **First Appeal** — to the First Appellate Authority (within 30 days of deadline)\n2. **Second Appeal** — to the Information Commission (Central/State)\n\n**What you can get:** Government decisions, files, contracts, scheme benefits, inspection reports\n\n⚠️ You don't need to give a reason for your RTI request.",
-        "For state government departments, file RTI with the State Public Information Officer. Most states have online portals too. The response deadline is 30 days, or 35 days if forwarded to another department.",
-        "If a government servant delays or denies information without valid reason, they can be penalised ₹250/day up to ₹25,000 under Section 20 of the RTI Act. The Information Commissioner can order penalty on complaint."
+        "The RTI Act is one of the most powerful tools a citizen has — and it costs only Rs 10 to use.\n\nThe Law (Right to Information Act 2005):\nAny Indian citizen can request information from any public authority and the government official must respond. Failure to respond is punishable.\n\nHow to file:\nOnline for Central Government at rtionline.gov.in — fastest method. Most state governments have their own RTI portals. For offline, write an application to the Public Information Officer of the relevant department. Fee is Rs 10 for Central government, free for BPL card holders. Response must come within 30 days, or 48 hours if life or liberty is at risk.\n\nIf they do not respond or deny your request:\n1. First Appeal — to the First Appellate Authority within 30 days of the deadline — completely free.\n2. Second Appeal — to the Central or State Information Commission — completely free.\n3. Penalty for the officer — Rs 250 per day up to Rs 25,000 under Section 20 of the RTI Act.\n\nWhat you can legally request: government decisions, files, contracts, scheme beneficiary lists, inspection of government records, and certified copies of documents.\n\nWhat to do right now:\n1. Visit rtionline.gov.in and file online — it takes about 10 minutes.\n2. Be specific — name the department, the document, and the time period you need.\n3. You do NOT need to give any reason for your RTI request.\n\n⚠️ You cannot get information that would threaten national security or is covered by cabinet privilege under Section 8 of the RTI Act."
       ]
     },
     {
@@ -236,40 +233,7 @@
         "legal aid for disabled", "legal aid for child", "free bail application"
       ],
       "responses": [
-        "Free legal aid is available under the **Legal Services Authorities Act 1987**.\n\n**Who is eligible:**\n• Economically weaker sections (income below prescribed limit)\n• SC/ST communities\n• Women and children\n• Persons with disabilities\n• Victims of trafficking\n• Industrial workmen\n• Persons in custody\n\n**How to access:**\n• Visit your **District Legal Services Authority (DLSA)**\n• Call National Helpline: **15100** (free)\n• NALSA website: nalsa.gov.in\n\n**Lok Adalat:** Free alternative dispute resolution. Awards are final and binding. Covers motor accident, labour, matrimonial, and bank recovery cases.\n\n⚠️ Free legal aid covers all stages — from filing to final hearing.",
-        "NALSA (National Legal Services Authority) operates through State LSAs and District LSAs across India. They provide free representation, free advice, free mediation, and free Lok Adalat services. You can also contact your nearest High Court Legal Services Committee.",
-        "Lok Adalats are held monthly at the district level. They are excellent for settling motor accident claims, cheque bounce cases, matrimonial disputes (except divorce), and electricity/telephone disputes. Awards are final and cannot be appealed in regular courts."
-      ]
-    },
-    {
-      "tag": "lawyer_referral",
-      "patterns": [
-        "need a lawyer", "consult lawyer", "find lawyer", "book appointment",
-        "talk to advocate", "legal consultation", "hire a lawyer",
-        "need legal advice", "looking for advocate", "connect me with lawyer",
-        "lawyer for property case", "criminal lawyer", "family lawyer",
-        "divorce lawyer", "labour lawyer", "find good advocate",
-        "how to hire lawyer", "lawyer fees", "affordable lawyer",
-        "online lawyer consultation", "verified lawyer", "best lawyer near me"
-      ],
-      "responses": [
-        "You can find a verified lawyer on our platform! Visit the **'Find a Lawyer'** section to:\n• Search by specialization (Criminal, Family, Civil, Labour, etc.)\n• Filter by city/location\n• View ratings and fees\n• Book an appointment directly\n\nAll lawyers on AdvoChat are verified advocates registered with Bar Councils.",
-        "Looking for a specific type of lawyer? Here are common specializations:\n• **Criminal Law** — FIR, bail, trial defence\n• **Family Law** — divorce, custody, maintenance\n• **Civil Law** — property, contracts, injunctions\n• **Labour Law** — employment disputes, compensation\n• **Consumer Law** — product defects, service complaints\n\nVisit 'Find a Lawyer' to connect with the right advocate.",
-        "For free legal assistance, you can also contact your District Legal Services Authority (DLSA) — call 15100. For private consultation, use the 'Find a Lawyer' section on our platform."
-      ]
-    },
-    {
-      "tag": "disclaimer",
-      "patterns": [
-        "are you a lawyer", "is this legal advice", "can I trust this",
-        "official advice", "are you real lawyer", "should I trust AI for legal",
-        "is AdvoChat a lawyer", "do you give legal advice",
-        "can I use this in court", "is this admissible", "verified information",
-        "how accurate are you", "can I rely on this"
-      ],
-      "responses": [
-        "I'm AdvoChat — an AI assistant providing general legal information based on Indian law. I am **NOT** a lawyer and this is **NOT** professional legal advice.\n\nFor specific legal matters, always consult a qualified advocate. Use the 'Find a Lawyer' section on our platform to connect with verified lawyers.",
-        "While I try to provide accurate, up-to-date information about Indian law, laws change and every case is unique. Always verify with a qualified lawyer before taking legal action. I'm best used as a starting point to understand your rights."
+        "Access to justice is a fundamental right — and free legal help is genuinely available to you.\n\nThe Law (Legal Services Authorities Act 1987):\nNALSA — National Legal Services Authority — guarantees free legal aid to eligible citizens.\n\nWho qualifies for completely free legal aid:\nAnyone with annual income below Rs 3 lakh, SC and ST communities, all women and children regardless of income, persons with disabilities, victims of trafficking or mass disaster, industrial workmen, and anyone in custody or under arrest.\n\nHow to access free legal aid:\nWalk into your District Legal Services Authority (DLSA) office. Call 15100 — National Legal Services Helpline — free and available 24 hours. Visit nalsa.gov.in. Contact your nearest High Court Legal Services Committee.\n\nLok Adalat — fastest free resolution:\nHeld monthly at district level. Awards are final and binding and cannot be appealed. Best suited for motor accident claims, cheque bounce cases, matrimonial disputes except divorce, bank recovery cases, and electricity and telephone disputes.\n\nWhat to do right now:\n1. Call 15100 and explain your situation — they will assign a free lawyer immediately.\n2. Visit the DLSA in your district with ID proof and income certificate.\n3. For urgent matters like arrest or domestic violence, free legal aid is available immediately.\n\n⚠️ Free legal aid covers everything — filing fees, court appearances, and full legal representation at all stages of your case."
       ]
     },
     {
@@ -279,13 +243,42 @@
         "can police arrest without warrant", "illegal arrest",
         "D.K. Basu guidelines", "rights during arrest", "police brutality",
         "police torture", "arrested without reason", "wrongful arrest",
-        "can police search without warrant", "section 41 CrPC", "warrant arrest",
-        "summons vs warrant", "production warrant", "rights in police custody",
-        "how long can police detain me", "right to lawyer after arrest"
+        "can police search without warrant", "rights in police custody",
+        "how long can police detain me", "right to lawyer after arrest",
+        "police arrested my brother", "police took someone without warrant",
+        "arrested at midnight", "arrested without showing warrant",
+        "police not showing warrant"
       ],
       "responses": [
-        "Your rights during arrest (D.K. Basu Guidelines + CrPC):\n\n• **Right to know grounds of arrest** — police must inform you why you are being arrested\n• **Right to inform family/friend** — police must inform one person of your arrest and place of custody\n• **Right to a lawyer** — you can meet an advocate of your choice\n• **Right to medical examination** — you can request a doctor at the time of arrest\n• **Must be produced before Magistrate within 24 hours**\n• **Cannot be arrested without warrant** for non-cognizable offences\n• **Right to remain silent** — you don't have to answer questions that incriminate you\n\n⚠️ If rights are violated, file a habeas corpus petition in the High Court.",
-        "Police can make a warrantless arrest only for cognizable offences (serious crimes like murder, rape, robbery). For non-cognizable offences, they need a Magistrate's warrant. Under Section 41 CrPC, police must record written reasons before arrest even for cognizable offences."
+        "This is frightening — but you have constitutional rights that cannot be taken away. Act on these immediately.\n\nYour Rights Under BNSS 2023 + Constitution of India:\n\nDuring Arrest — You have the right to know the grounds of arrest under Article 22 of the Constitution and police must inform you. You have the right to inform one person — police must inform a family member or friend of your arrest location. You have the right to legal representation and can meet your lawyer immediately. You have the right to medical examination on request. You have the right to remain silent and cannot be forced to self-incriminate under Article 20(3).\n\nAfter Arrest — You must be produced before a Magistrate within 24 hours under Section 57 BNSS. Maximum police custody is 15 days, extendable to 60 or 90 days only by a Magistrate order. Police cannot arrest without a warrant for non-cognizable offences. Under Section 41 BNSS, police must give written reasons before making an arrest.\n\nIf Rights Are Violated — File a Habeas Corpus petition in the High Court immediately — courts can order release within hours. File a complaint with the State Human Rights Commission. File a complaint against the officer with the Police Complaints Authority.\n\nWhat to do right now:\n1. Call a lawyer immediately — do not answer police questions without one present.\n2. Ask for the FIR copy and arrest memo — you have the right to receive them.\n3. If a family member is arrested and location is unknown — file a habeas corpus petition in the High Court today.\n4. Note the officer name, badge number, and police station name.\n\n⚠️ Police custodial torture is a serious crime under BNS Section 127. Document any injuries with photographs and medical records."
+      ]
+    },
+    {
+      "tag": "cheque_bounce",
+      "patterns": [
+        "cheque bounce", "dishonoured cheque", "cheque returned", "NI Act",
+        "section 138", "cheque bounce case", "how to file cheque bounce case",
+        "legal notice for cheque bounce", "cheque bounce notice period",
+        "cheque bounce court procedure", "criminal complaint cheque bounce",
+        "money recovery cheque", "insufficient funds cheque",
+        "someone gave me a bounced cheque", "cheque dishonoured by bank"
+      ],
+      "responses": [
+        "A bounced cheque is not just a civil inconvenience — it is a criminal offence under Indian law.\n\nThe Law (Section 138, Negotiable Instruments Act 1881):\nDishonour of a cheque is a criminal offence. Under NI Act amendments, courts must now try these cases within 6 months. The punishment for the issuer is up to 2 years imprisonment, a fine up to twice the cheque amount, or both.\n\nStrict Deadlines You Must Follow — Missing ANY step makes the case invalid:\nStep 1 — Receive the bank dishonour memo on Day 0. Step 2 — Send a legal notice to the drawer within 30 days of dishonour. Step 3 — The drawer must pay within 15 days of receiving your notice. Step 4 — If they do not pay, file a complaint in Magistrate Court within 30 days after that 15-day period expires.\n\nWhat to do right now:\n1. Get the official bank memo of dishonour immediately — do not delay.\n2. Hire a lawyer to send the legal notice — the wording is legally critical and errors invalidate the case.\n3. If payment is not received in 15 days, file the complaint at Magistrate Court.\n4. Attach to your complaint: original cheque, bank dishonour memo, copy of legal notice, and proof of delivery.\n\n⚠️ You can also file a civil recovery suit simultaneously — both proceedings can run in parallel and are not mutually exclusive."
+      ]
+    },
+    {
+      "tag": "ipc_bns_mapping",
+      "patterns": [
+        "what is BNS", "IPC to BNS", "new criminal law India",
+        "Bharatiya Nyaya Sanhita", "section 420 new law", "what replaced IPC",
+        "IPC section in new law", "BNS equivalent", "new penal code India",
+        "old IPC new BNS", "criminal law 2024", "section 302 new law",
+        "murder section new law", "rape section new law", "fraud new section",
+        "new laws July 2024"
+      ],
+      "responses": [
+        "India replaced its 163-year-old criminal laws on July 1, 2024. Here is what changed and what it means for you.\n\nThe Three New Laws:\nBharatiya Nyaya Sanhita (BNS) replaces the Indian Penal Code (IPC) 1860. Bharatiya Nagarik Suraksha Sanhita (BNSS) replaces the Code of Criminal Procedure (CrPC) 1973. Bharatiya Sakshya Adhiniyam (BSA) replaces the Indian Evidence Act 1872.\n\nKey IPC to BNS Section Mapping:\nMurder — old IPC 302, new BNS 101, same punishment. Rape — old IPC 376, new BNS 63, enhanced punishment. Cheating and fraud — old IPC 420, new BNS 318, streamlined process. Cruelty by husband — old IPC 498A, new BNS 85, stricter definition of mental cruelty. Hit and run — old IPC 304A maximum 2 years, new BNS 106(2) up to 10 years if fled scene. Theft — old IPC 378, new BNS 303, same. Sedition under old IPC 124A has been removed entirely. Organised crime is a new section under BNS 111. Terrorism is a new section under BNS 113.\n\nWhat stayed the same: Most punishments are similar or enhanced. What is new: Organised crime, terrorism, and hit-and-run now have dedicated sections with much harsher penalties. What is gone: Sedition removed. Adultery was already removed in 2018.\n\n⚠️ Cases registered before July 1, 2024 continue under the old IPC. Only new FIRs from July 1, 2024 onwards use the BNS sections."
       ]
     },
     {
@@ -300,36 +293,37 @@
         "how to file in high court"
       ],
       "responses": [
-        "Writs are constitutional remedies to enforce fundamental rights.\n\n**Types of Writs:**\n• **Habeas Corpus** — 'produce the body'; challenges illegal detention\n• **Mandamus** — directs a government authority to do its legal duty\n• **Certiorari** — quashes an illegal order by a lower court/authority\n• **Prohibition** — prevents a lower court from exceeding its jurisdiction\n• **Quo Warranto** — challenges a person's authority to hold public office\n\n**Where to file:**\n• **Article 32** — directly in Supreme Court for fundamental rights\n• **Article 226** — in High Court for fundamental and other legal rights\n\n**PIL (Public Interest Litigation):** Any citizen can file in the High Court or Supreme Court for issues of public concern. Filing fee is nominal (₹50 in many High Courts).\n\n⚠️ Writ jurisdiction requires a lawyer. Contact a constitutional law advocate.",
-        "A Habeas Corpus petition is the fastest remedy for wrongful detention or arrest. You or any person on your behalf can file it in the High Court. The court can order immediate release pending hearing."
+        "When the government violates your rights, the Constitution gives you direct access to the highest courts in the country.\n\nThe Law (Articles 32 and 226, Constitution of India):\n\nTypes of Writs:\nHabeas Corpus — used to secure release from illegal detention — any person can file on your behalf. Mandamus — forces a government authority to perform its legal duty when it is ignoring an obligation. Certiorari — quashes an illegal or unfair administrative decision or government order. Prohibition — stops a lower court or authority from exceeding its jurisdiction. Quo Warranto — challenges someone's authority to hold a public office.\n\nWhere to file:\nArticle 32 allows you to file directly in the Supreme Court for violations of Fundamental Rights. Article 226 allows you to file in the High Court for any legal rights — wider scope and often faster.\n\nPIL — Public Interest Litigation:\nAny citizen can file for public interest matters. Filing fees as low as Rs 50 in many High Courts. You do not need to be personally affected — you can file on behalf of others or a community. Common uses include environmental pollution, prison conditions, child labour, and corruption.\n\nWhat to do right now:\n1. Consult a constitutional lawyer — writs are time-sensitive and technically complex.\n2. For illegal detention — a Habeas Corpus can be filed by ANY person on your behalf and courts hear these urgently, sometimes within hours.\n3. Collect all documents showing the government's action or failure to act.\n\n⚠️ Writ petitions are powerful legal tools but require precise drafting. Do not attempt to file without a lawyer."
       ]
     },
     {
-      "tag": "land_acquisition",
+      "tag": "lawyer_referral",
       "patterns": [
-        "government taking my land", "land acquisition", "compulsory acquisition",
-        "compensation for land", "Right to Fair Compensation Act",
-        "RFCTLARR Act", "land acquired for highway", "land acquired for project",
-        "how much compensation for land", "market value compensation",
-        "SIA social impact assessment", "resettlement and rehabilitation",
-        "how to challenge land acquisition", "land acquisition objection",
-        "what is consent in land acquisition"
+        "need a lawyer", "consult lawyer", "find lawyer", "book appointment",
+        "talk to advocate", "legal consultation", "hire a lawyer",
+        "need legal advice", "looking for advocate", "connect me with lawyer",
+        "lawyer for property case", "criminal lawyer", "family lawyer",
+        "divorce lawyer", "labour lawyer", "find good advocate",
+        "how to hire lawyer", "lawyer fees", "affordable lawyer",
+        "online lawyer consultation", "verified lawyer", "best lawyer near me"
       ],
       "responses": [
-        "Under the **Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act 2013 (RFCTLARR):**\n\n**Compensation = Market Value + Solatium (100%) + Multiplier**\n• Urban land: 1x market value + 100% solatium = 2x market value\n• Rural land: up to 2x market value + 100% solatium = up to 4x market value\n\n**Your rights:**\n• 70-80% consent required if land is for private companies/PPP\n• Social Impact Assessment (SIA) must be conducted\n• You must be notified and heard before acquisition\n• Objections can be filed during the Section 15 inquiry\n\n**Challenge in court:** If you feel compensation is inadequate, file a reference petition in the Land Acquisition Reference Court.\n\n⚠️ Hire a land acquisition specialist lawyer for best results."
+        "I can connect you with a verified lawyer right now! Visit the Find a Lawyer section on AdvoChat to search by specialization — Criminal, Family, Civil, Labour, Consumer, Property — filter by city and location, view verified credentials, ratings, and consultation fees, and book an appointment directly. All lawyers on AdvoChat are verified advocates registered with State Bar Councils. For free legal aid, call 15100 or visit your District Legal Services Authority.",
+        "Looking for a specific type of lawyer? Criminal Law advocates handle FIR, bail, trial defence, and BNS cases. Family Law advocates handle divorce, custody, maintenance, and domestic violence. Civil Law advocates handle property disputes, contracts, and injunctions. Labour Law advocates handle salary disputes, wrongful termination, and POSH matters. Consumer Law advocates handle product defects, service complaints, and RERA. Use the Find a Lawyer section to connect with a verified advocate near you."
       ]
     },
     {
-      "tag": "cheque_bounce",
+      "tag": "disclaimer",
       "patterns": [
-        "cheque bounce", "dishonoured cheque", "cheque returned", "NI Act",
-        "section 138", "cheque bounce case", "how to file cheque bounce case",
-        "legal notice for cheque bounce", "cheque bounce notice period",
-        "cheque bounce court procedure", "criminal complaint cheque bounce",
-        "money recovery cheque", "insufficient funds cheque"
+        "are you a lawyer", "is this legal advice", "can I trust this",
+        "official advice", "are you real lawyer", "should I trust AI for legal",
+        "is AdvoChat a lawyer", "do you give legal advice",
+        "can I use this in court", "is this admissible", "verified information",
+        "how accurate are you", "can I rely on this"
       ],
       "responses": [
-        "A bounced cheque is a criminal offence under **Section 138 of the Negotiable Instruments Act 1881**.\n\n**Procedure:**\n1. Receive the bank memo of dishonour\n2. Send a **legal notice** to the drawer within 30 days of dishonour\n3. If payment not received within 15 days of notice, file complaint in **Magistrate Court** within 30 days\n\n**Punishment:** Up to 2 years imprisonment + fine up to twice the cheque amount\n\n**Time limit:** Strictly follow all three deadlines — missing any one will make the case invalid.\n\n⚠️ Hire a lawyer to send the legal notice — the wording is critical for the case."
+        "I am AdvoChat — an AI assistant providing general legal information based on Indian law including the new BNS, BNSS, and BSA 2023. I am NOT a lawyer and this is NOT professional legal advice. Laws can change and every case has unique facts that only a qualified advocate can properly assess. For any serious legal matter, always consult a verified lawyer through the Find a Lawyer section on AdvoChat.",
+        "I am an AI legal information tool — I provide general guidance based on Indian law, but I cannot give you advice specific to your case facts the way a qualified lawyer can. Think of me as a well-informed starting point — I help you understand your rights and options, and then point you to a verified lawyer for the specific advice your situation requires."
       ]
     }
   ]

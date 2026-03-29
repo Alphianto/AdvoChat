@@ -4,217 +4,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Accept Appointment — AdvoChat</title>
+<title>Review Appointment — AdvoChat</title>
 <link rel="icon" type="image/png" href="{% static 'logo_L.png' %}">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--teal:#00897b;--teal2:#00695c;--teal-lt:#4db6ac;--teal-glow:rgba(0,137,123,0.18);--dark:#060f0e;--dark2:#091614;--card:#0d1e1b;--card2:#112320;--border:rgba(0,137,123,0.18);--border2:rgba(255,255,255,0.06);--muted:rgba(255,255,255,0.42);--muted2:rgba(255,255,255,0.22);--white:#ffffff;--green:#22c55e;--red:#ef4444;--sidebar-w:240px;}
-  body.light-mode{--dark:#eef4f2;--dark2:#dceee9;--card:#ffffff;--card2:#f0f8f5;--border:rgba(0,137,123,0.22);--border2:rgba(0,0,0,0.08);--muted:rgba(0,0,0,0.5);--muted2:rgba(0,0,0,0.3);--white:#0a1a17;--teal-glow:rgba(0,137,123,0.10);}
+  :root{--teal:#00897b;--teal-lt:#4db6ac;--glow:rgba(0,137,123,0.15);--dark:#06100f;--dark2:#091614;--card:#0d1e1b;--card2:#112320;--border:rgba(0,137,123,0.18);--border2:rgba(255,255,255,0.06);--muted:rgba(255,255,255,0.42);--muted2:rgba(255,255,255,0.22);--white:#fff;--red:#ef4444;--amber:#f59e0b;--green:#22c55e;--nav-w:240px;}
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;transition:background 0.25s,color 0.25s;}
+  body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;}
 
-  .sidebar{width:var(--sidebar-w);background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 0.3s,background 0.25s;}
+  /* Sidebar */
+  .sidebar{width:var(--nav-w);background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
   .sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid var(--border2);text-decoration:none;}
   .sidebar-brand img{width:32px;height:32px;object-fit:contain;}
-  .brand-text-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);line-height:1;}
+  .brand-text-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--white);}
   .brand-text-sub{font-size:9px;color:var(--teal-lt);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
-  .sidebar-profile{padding:14px 18px;border-bottom:1px solid var(--border2);}
-  .sp-wrap{display:flex;align-items:center;gap:11px;}
-  .sp-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--teal);background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
-  .sp-avatar img{width:100%;height:100%;object-fit:cover;}
-  .sp-info{overflow:hidden;min-width:0;}
-  .sp-name{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .verified-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);color:#22c55e;font-size:9px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:5px;letter-spacing:0.5px;}
-  .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+  .sidebar-nav{flex:1;padding:12px 10px;}
   .nav-group-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:0 8px;margin:12px 0 4px;}
   .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:all 0.18s;margin-bottom:1px;}
-  .nav-item:hover{background:var(--teal-glow);color:var(--white);}
+  .nav-item:hover{background:var(--glow);color:var(--white);}
   .nav-item.active{background:rgba(0,137,123,0.2);color:var(--teal-lt);border-left:3px solid var(--teal);padding-left:7px;}
-  .nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
-  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
-  .nav-badge.teal{background:var(--teal);}
   .sidebar-footer{padding:12px 10px;border-top:1px solid var(--border2);}
-  .logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:500;color:rgba(239,68,68,0.65);text-decoration:none;transition:all 0.18s;width:100%;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
-  .logout-btn:hover{background:rgba(239,68,68,0.08);color:var(--red);}
+  .logout-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:13px;color:rgba(239,68,68,0.65);text-decoration:none;width:100%;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+  .logout-btn:hover{background:rgba(239,68,68,0.08);color:#ef4444;}
 
-  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
-  .topbar{position:sticky;top:0;z-index:90;background:rgba(6,15,14,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border2);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;transition:background 0.25s;}
-  body.light-mode .topbar{background:rgba(238,244,242,0.96);}
-  .topbar-left{display:flex;align-items:center;gap:10px;}
-  .topbar-right{display:flex;align-items:center;gap:8px;}
-  .back-btn{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid var(--border2);transition:all 0.2s;}
+  .main{margin-left:var(--nav-w);flex:1;padding:28px 32px;max-width:calc(100vw - var(--nav-w));}
+  .topbar{position:sticky;top:0;z-index:90;background:rgba(6,16,15,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border2);margin:-28px -32px 28px;padding:14px 32px;display:flex;align-items:center;gap:12px;}
+  .back-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:7px;border:1px solid var(--border2);transition:all 0.18s;}
   .back-btn:hover{border-color:var(--teal);color:var(--teal-lt);}
-  .topbar-title{font-family:'Cinzel',serif;font-size:15px;font-weight:600;color:var(--white);}
-  .theme-toggle{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:8px;padding:3px;}
-  body.light-mode .theme-toggle{background:rgba(0,0,0,0.05);}
-  .theme-btn{padding:5px 9px;border:none;border-radius:6px;cursor:pointer;font-size:13px;background:none;color:var(--muted);transition:all 0.18s;line-height:1;font-family:'DM Sans',sans-serif;}
-  .theme-btn.active{background:var(--teal-glow);color:var(--teal-lt);}
+  .page-title{font-family:'Cinzel',serif;font-size:16px;font-weight:700;}
 
-  .content{padding:32px 36px;max-width:960px;}
+  /* Layout: two columns */
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start;}
 
-  .appt-info-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:28px;display:flex;gap:24px;align-items:flex-start;animation:fadeUp 0.4s ease both;position:relative;overflow:hidden;}
-  .appt-info-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),transparent);}
-  .appt-client-avatar{width:56px;height:56px;border-radius:14px;background:var(--teal-glow);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;flex-shrink:0;}
-  .appt-info-body{flex:1;}
-  .appt-info-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--teal-lt);margin-bottom:6px;}
-  .appt-client-name{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:10px;}
-  .appt-meta-row{display:flex;gap:20px;flex-wrap:wrap;}
-  .appt-meta-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
-  .appt-meta-item strong{color:var(--white);font-weight:500;}
-  .appt-reason{margin-top:12px;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:13px;color:var(--muted);line-height:1.6;border-left:2px solid var(--teal);}
-  .appt-reason-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin-bottom:4px;}
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;margin-bottom:16px;}
+  .card-head{padding:14px 20px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:8px;}
+  .card-head-icon{font-size:16px;}
+  .card-title{font-size:13px;font-weight:700;color:var(--white);}
+  .card-body{padding:18px 20px;}
 
-  .form-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;animation:fadeUp 0.4s 0.1s ease both;}
-  .form-card-head{padding:20px 24px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;}
-  .form-card-icon{width:36px;height:36px;border-radius:9px;background:var(--teal-glow);display:flex;align-items:center;justify-content:center;font-size:16px;}
-  .form-card-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--white);}
-  .form-card-sub{font-size:12px;color:var(--muted);margin-top:2px;}
-  .form-card-body{padding:24px;}
+  /* Client info */
+  .client-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .client-avatar{width:48px;height:48px;border-radius:50%;background:var(--glow);border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--teal-lt);font-family:'Cinzel',serif;overflow:hidden;flex-shrink:0;}
+  .client-avatar img{width:100%;height:100%;object-fit:cover;}
+  .client-name{font-size:15px;font-weight:600;color:var(--white);}
+  .client-meta{font-size:11px;color:var(--muted);}
 
-  .sec-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding-bottom:10px;border-bottom:1px solid var(--border2);margin:0 0 16px;}
-  .field{margin-bottom:16px;}
-  .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;}
-  .field-wrap{position:relative;}
-  .field input,.field select,.field textarea{width:100%;padding:12px 40px 12px 14px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:10px;font-size:14px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;transition:all 0.2s;appearance:none;}
-  .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.15);}
-  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:rgba(0,137,123,0.06);box-shadow:0 0 0 3px rgba(0,137,123,0.1);}
-  .field select option{background:#1a2e2b;color:#fff;}
-  .field textarea{resize:vertical;min-height:90px;padding:12px 14px;}
-  .field-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:0.3;pointer-events:none;}
-  .field-hint{font-size:11px;color:var(--muted2);margin-top:5px;}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  /* Info rows */
+  .info-row{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--border2);align-items:flex-start;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{font-size:11px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;min-width:110px;flex-shrink:0;padding-top:1px;}
+  .info-val{font-size:13px;color:var(--white);flex:1;line-height:1.5;}
+  .info-val.reason{font-style:italic;color:rgba(255,255,255,0.75);}
 
-  .info-banner{display:flex;gap:10px;align-items:flex-start;padding:13px 16px;border-radius:10px;margin-bottom:20px;background:rgba(0,137,123,0.08);border:1px solid rgba(0,137,123,0.2);font-size:12px;color:rgba(77,182,172,0.9);line-height:1.6;}
+  /* Case type badge */
+  .case-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+  .case-badge.criminal{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;}
+  .case-badge.family,.case-badge.civil,.case-badge.property{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);color:#fcd34d;}
+  .case-badge.other,.case-badge.corporate,.case-badge.consumer,.case-badge.labour,.case-badge.cyber,.case-badge.tax{background:rgba(74,92,247,0.1);border:1px solid rgba(74,92,247,0.2);color:#818cf8;}
 
-  .form-actions{display:flex;gap:12px;align-items:center;padding:20px 24px;border-top:1px solid var(--border2);background:rgba(0,0,0,0.15);}
-  .btn-primary{padding:12px 28px;border-radius:10px;border:none;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;background:var(--teal);color:#fff;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,137,123,0.3);}
-  .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
-  .btn-secondary{padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;background:none;color:var(--muted);border:1.5px solid var(--border2);cursor:pointer;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;gap:8px;}
-  .btn-secondary:hover{border-color:var(--teal);color:var(--teal-lt);}
-  .btn-danger{padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;background:rgba(239,68,68,0.1);color:#fca5a5;border:1.5px solid rgba(239,68,68,0.2);cursor:pointer;transition:all 0.2s;text-decoration:none;margin-left:auto;display:flex;align-items:center;gap:8px;}
-  .btn-danger:hover{background:rgba(239,68,68,0.2);}
+  /* Existing case highlight */
+  .existing-highlight{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.18);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+  .existing-highlight-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:10px;}
 
-  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
-  .hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none;}
-  .hamburger span{display:block;width:18px;height:2px;background:var(--muted);border-radius:2px;}
-  @media(max-width:768px){.main{margin-left:0;}.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.hamburger{display:flex;}.content{padding:20px 16px;}.grid2{grid-template-columns:1fr;}.appt-info-card{flex-direction:column;}}
+  /* Document viewer */
+  .doc-viewer{background:var(--dark2);border:1.5px solid var(--border2);border-radius:10px;overflow:hidden;}
+  .doc-viewer-head{padding:10px 14px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;}
+  .doc-viewer-name{font-size:12px;font-weight:600;color:var(--white);}
+  .doc-viewer-actions{display:flex;gap:6px;}
+  .doc-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;border:1px solid var(--border2);color:var(--muted);transition:all 0.18s;}
+  .doc-btn:hover{border-color:var(--teal);color:var(--teal-lt);}
+  .doc-viewer-body{padding:14px;text-align:center;min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;}
+  .doc-viewer-body img{max-width:100%;max-height:300px;border-radius:6px;object-fit:contain;}
+  .doc-viewer-body iframe{width:100%;height:300px;border:none;border-radius:6px;}
+  .doc-icon{font-size:40px;opacity:0.4;}
+  .doc-type{font-size:12px;color:var(--muted);}
+
+  /* Action panel (right column) */
+  .action-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;position:sticky;top:80px;}
+  .action-head{padding:16px 20px;border-bottom:1px solid var(--border2);background:rgba(0,137,123,0.05);}
+  .action-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:var(--white);margin-bottom:2px;}
+  .action-sub{font-size:11px;color:var(--muted);}
+
+  /* Fee revision */
+  .fee-section{padding:18px 20px;border-bottom:1px solid var(--border2);}
+  .fee-current{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .fee-lbl{font-size:11px;color:var(--muted);}
+  .fee-val{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--teal-lt);}
+  .fee-field{display:flex;flex-direction:column;gap:5px;}
+  .fee-field label{font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:0.8px;}
+  .fee-field input{padding:9px 13px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:9px;font-size:14px;font-family:'Cinzel',serif;color:var(--white);outline:none;transition:all 0.18s;width:100%;}
+  .fee-field input:focus{border-color:var(--teal);background:rgba(0,137,123,0.05);}
+  .fee-hint{font-size:10px;color:var(--muted2);margin-top:5px;line-height:1.5;}
+
+  /* Remarks */
+  .remarks-section{padding:18px 20px;border-bottom:1px solid var(--border2);}
+  .remarks-field{display:flex;flex-direction:column;gap:5px;}
+  .remarks-field label{font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:0.8px;}
+  .remarks-field textarea{padding:9px 13px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--white);outline:none;resize:vertical;min-height:80px;line-height:1.5;transition:all 0.18s;width:100%;}
+  .remarks-field textarea:focus{border-color:var(--teal);background:rgba(0,137,123,0.05);}
+
+  /* Vakalatnama checkbox */
+  .vaka-section{padding:14px 20px;border-bottom:1px solid var(--border2);}
+  .vaka-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+  .vaka-check input{margin-top:3px;accent-color:var(--teal);}
+  .vaka-check-text{font-size:12px;color:var(--muted);line-height:1.6;}
+  .vaka-check-text strong{color:var(--white);}
+
+  /* Buttons */
+  .action-btns{padding:18px 20px;display:flex;flex-direction:column;gap:10px;}
+  .btn-accept{width:100%;padding:13px;border-radius:10px;border:none;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;background:var(--teal);color:#fff;cursor:pointer;transition:all 0.18s;box-shadow:0 4px 18px rgba(0,137,123,0.25);}
+  .btn-accept:hover{filter:brightness(1.1);}
+  .btn-reject{width:100%;padding:12px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;background:rgba(239,68,68,0.08);color:rgba(239,68,68,0.7);border:1.5px solid rgba(239,68,68,0.2);cursor:pointer;transition:all 0.18s;}
+  .btn-reject:hover{background:rgba(239,68,68,0.15);color:#ef4444;border-color:rgba(239,68,68,0.4);}
+
+  /* Alerts */
+  .alert{display:flex;gap:9px;padding:11px 14px;border-radius:9px;font-size:12px;line-height:1.6;margin-bottom:12px;}
+  .alert.red{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);color:#fca5a5;}
+  .alert.amber{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.18);color:#fcd34d;}
+  .alert.green{background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.18);color:#86efac;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .card{animation:fadeUp 0.3s ease both;}
+  @media(max-width:1100px){.layout{grid-template-columns:1fr;}.action-card{position:static;}}
+  @media(max-width:768px){.main{margin-left:0;padding:16px;}.sidebar{display:none;}}
 </style>
 </head>
 <body>
 
-{% include 'lawyers/_lawyer_sidebar.html' with active_page='appointments' %}
+<aside class="sidebar">
+  <a href="{% url 'home' %}" class="sidebar-brand">
+    <img src="{% static 'logo_L.png' %}" alt="AdvoChat">
+    <div><div class="brand-text-name">AdvoChat</div><div class="brand-text-sub">Lawyer Portal</div></div>
+  </a>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Main</div>
+    <a href="{% url 'lawyer_dashboard' %}" class="nav-item"><span>📊</span> Dashboard</a>
+    <div class="nav-group-label">Cases</div>
+    <a href="{% url 'lawyer_dashboard' %}#appointments" class="nav-item active"><span>📅</span> Appointments</a>
+    <a href="{% url 'lawyer_all_cases' %}" class="nav-item"><span>⚖️</span> All Cases</a>
+    <div class="nav-group-label">Communication</div>
+    <a href="{% url 'inbox' %}" class="nav-item"><span>🔔</span> Notifications</a>
+    <div class="nav-group-label">Account</div>
+    <a href="{% url 'lawyer_profile_own' %}" class="nav-item"><span>👤</span> My Profile</a>
+    <a href="{% url 'lawyer_edit_profile' %}" class="nav-item"><span>✏️</span> Edit Profile</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="logout-btn"><span>🚪</span> Sign Out</a>
+  </div>
+</aside>
 
 <div class="main">
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><span></span><span></span><span></span></button>
-      <a href="{% url 'lawyer_appointments' %}" class="back-btn">← Appointments</a>
-      <span class="topbar-title">Accept Appointment</span>
-    </div>
-    <div class="topbar-right">
-      <div class="theme-toggle">
-        <button class="theme-btn" id="lDark"  onclick="lawyerSetTheme('dark')"  title="Dark">🌙</button>
-        <button class="theme-btn" id="lLight" onclick="lawyerSetTheme('light')" title="Light">☀️</button>
-      </div>
-    </div>
-  </header>
+  <div class="topbar">
+    <a href="{% url 'lawyer_dashboard' %}" class="back-btn">← Dashboard</a>
+    <div class="page-title">📅 Review Appointment Request</div>
+  </div>
 
-  <div class="content">
-    <div class="appt-info-card">
-      <div class="appt-client-avatar">{{ appointment.client.username|first|upper }}</div>
-      <div class="appt-info-body">
-        <div class="appt-info-label">Appointment Request</div>
-        <div class="appt-client-name">{{ appointment.client.get_full_name|default:appointment.client.username }}</div>
-        <div class="appt-meta-row">
-          <div class="appt-meta-item">📅 <strong>{{ appointment.visiting_date|date:"l, d F Y" }}</strong></div>
-          {% if appointment.visiting_time %}
-          <div class="appt-meta-item">🕐 <strong>{{ appointment.visiting_time|time:"h:i A" }}</strong></div>
+  <div class="layout">
+
+    <!-- LEFT: Client + Case details -->
+    <div>
+
+      <!-- Criminal / Existing case alert -->
+      {% if appointment.case_category == 'existing' or appointment.case_type == 'criminal' %}
+      <div class="alert {% if appointment.case_type == 'criminal' %}red{% else %}amber{% endif %}" style="margin-bottom:16px;">
+        <span>{% if appointment.case_type == 'criminal' %}🚨{% else %}📁{% endif %}</span>
+        <div>
+          {% if appointment.case_type == 'criminal' %}
+          <strong>Criminal Case — Review Required</strong><br>
+          This client has an existing criminal case. Please review the FIR details, court information, and uploaded documents carefully before accepting. You may revise the consultation fee based on case complexity.
+          {% else %}
+          <strong>Existing Case — Documents Uploaded</strong><br>
+          The client has an existing legal case. Review the court details and uploaded documents before making your decision.
           {% endif %}
-          <div class="appt-meta-item">📧 <strong>{{ appointment.client.email }}</strong></div>
         </div>
-        <div class="appt-reason">
-          <div class="appt-reason-label">Reason for appointment</div>
-          {{ appointment.reason }}
+      </div>
+      {% endif %}
+
+      <!-- Client Information -->
+      <div class="card">
+        <div class="card-head"><span class="card-head-icon">👤</span><div class="card-title">Client Information</div></div>
+        <div class="card-body">
+          <div class="client-row">
+            <div class="client-avatar">
+              {% if appointment.client.profile_photo %}
+                <img src="{{ appointment.client.profile_photo.url }}" alt="">
+              {% else %}{{ appointment.client.username|first|upper }}{% endif %}
+            </div>
+            <div>
+              <div class="client-name">{{ appointment.client.get_full_name|default:appointment.client.username }}</div>
+              <div class="client-meta">@{{ appointment.client.username }} &nbsp;·&nbsp; {{ appointment.client.email }}</div>
+              {% if appointment.client.phone %}<div class="client-meta">📞 {{ appointment.client.phone }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Requested</div>
+            <div class="info-val">{{ appointment.visiting_date|date:"l, d F Y" }}{% if appointment.visiting_time %} at {{ appointment.visiting_time|time:"H:i" }}{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Submitted</div>
+            <div class="info-val">{{ appointment.created_at|timesince }} ago</div>
+          </div>
         </div>
+      </div>
+
+      <!-- Case Details -->
+      <div class="card">
+        <div class="card-head"><span class="card-head-icon">⚖️</span><div class="card-title">Case Details</div></div>
+        <div class="card-body">
+
+          <div class="info-row">
+            <div class="info-label">Category</div>
+            <div class="info-val">
+              {% if appointment.case_category == 'existing' %}
+                <span style="color:var(--amber);">📁 Existing / Filed Case</span>
+              {% else %}
+                <span style="color:var(--teal-lt);">🆕 New Case / Consultation</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if appointment.case_type %}
+          <div class="info-row">
+            <div class="info-label">Case Type</div>
+            <div class="info-val">
+              <span class="case-badge {{ appointment.case_type }}">{{ appointment.get_case_type_display|default:appointment.case_type }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="info-row">
+            <div class="info-label">Problem</div>
+            <div class="info-val reason">{{ appointment.reason }}</div>
+          </div>
+
+          <!-- Existing case court info -->
+          {% if appointment.case_category == 'existing' %}
+          <div style="margin-top:14px;">
+            <div class="existing-highlight">
+              <div class="existing-highlight-title">📋 Existing Case Court Information</div>
+              {% if appointment.court_name %}
+              <div class="info-row" style="padding-top:4px;">
+                <div class="info-label">Court</div>
+                <div class="info-val">{{ appointment.court_name }}</div>
+              </div>
+              {% endif %}
+              {% if appointment.case_number %}
+              <div class="info-row">
+                <div class="info-label">Case No.</div>
+                <div class="info-val" style="font-family:'Cinzel',serif;font-size:14px;">{{ appointment.case_number }}</div>
+              </div>
+              {% endif %}
+              {% if appointment.fir_number %}
+              <div class="info-row">
+                <div class="info-label">FIR No.</div>
+                <div class="info-val" style="color:#fca5a5;font-weight:600;">{{ appointment.fir_number }}</div>
+              </div>
+              {% endif %}
+              {% if not appointment.court_name and not appointment.case_number and not appointment.fir_number %}
+              <div style="font-size:12px;color:var(--muted);font-style:italic;">No court details provided by client.</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+      <!-- Uploaded Documents -->
+      {% if appointment.documents %}
+      <div class="card">
+        <div class="card-head"><span class="card-head-icon">📎</span><div class="card-title">Uploaded Documents</div></div>
+        <div class="card-body">
+          <div class="doc-viewer">
+            <div class="doc-viewer-head">
+              <div class="doc-viewer-name">{{ appointment.documents.name|slice:"21:" }}</div>
+              <div class="doc-viewer-actions">
+                <a href="{{ appointment.documents.url }}" target="_blank" class="doc-btn">🔍 View Full</a>
+                <a href="{{ appointment.documents.url }}" download class="doc-btn">⬇ Download</a>
+              </div>
+            </div>
+            <div class="doc-viewer-body">
+              {% with doc_url=appointment.documents.url %}
+              {% if '.pdf' in doc_url or '.PDF' in doc_url %}
+                <iframe src="{{ appointment.documents.url }}"></iframe>
+              {% elif '.jpg' in doc_url or '.jpeg' in doc_url or '.png' in doc_url or '.webp' in doc_url %}
+                <img src="{{ appointment.documents.url }}" alt="Document">
+              {% else %}
+                <div class="doc-icon">📄</div>
+                <div class="doc-type">{{ appointment.documents.name|slice:"-4:" }} Document</div>
+                <a href="{{ appointment.documents.url }}" download class="doc-btn" style="margin-top:6px;">⬇ Download to View</a>
+              {% endif %}
+              {% endwith %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+        {% if appointment.case_category == 'existing' %}
+        <div class="alert amber">
+          <span>⚠️</span>
+          <div><strong>No documents uploaded</strong> — The client has indicated this is an existing case but has not uploaded any supporting documents. Consider requesting them before accepting, or proceed with caution.</div>
+        </div>
+        {% endif %}
+      {% endif %}
+
+    </div>
+
+    <!-- RIGHT: Action panel -->
+    <div>
+      <div class="action-card">
+        <div class="action-head">
+          <div class="action-title">Your Decision</div>
+          <div class="action-sub">Review the details and take action below.</div>
+        </div>
+
+        <!-- Accept form -->
+        <form method="POST" id="acceptForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="accept">
+
+          <!-- Fee revision -->
+          <div class="fee-section">
+            <div class="fee-current">
+              <div>
+                <div class="fee-lbl">Client's expected fee</div>
+                <div class="fee-val">₹{{ appointment.lawyer.consultation_fee }}</div>
+              </div>
+              {% if appointment.case_category == 'existing' or appointment.case_type == 'criminal' %}
+              <div style="font-size:10px;color:var(--amber);max-width:120px;text-align:right;line-height:1.4;">Complex case — you may revise this fee</div>
+              {% endif %}
+            </div>
+            <div class="fee-field">
+              <label>Consultation Fee to Charge (₹)</label>
+              <input type="number" name="revised_fee" placeholder="{{ appointment.lawyer.consultation_fee }}" min="0" step="100">
+            </div>
+            <div class="fee-hint">Leave blank to charge the standard fee. Increase for complex/criminal cases. The client will be notified of any revision.</div>
+          </div>
+
+          <!-- Remarks for client -->
+          <div class="remarks-section">
+            <div class="remarks-field">
+              <label>Message to Client (optional)</label>
+              <textarea name="lawyer_remarks" placeholder="e.g. Please bring all original documents. I've reviewed your FIR and will be ready. The fee has been adjusted due to case complexity..."></textarea>
+            </div>
+          </div>
+
+          <!-- Vakalatnama checkbox -->
+          {% if appointment.case_type in 'criminal,civil,family,property' %}
+          <div class="vaka-section">
+            <label class="vaka-check">
+              <input type="checkbox" name="generate_vakalatnama" value="1" checked>
+              <div class="vaka-check-text">
+                <strong>Generate Vakalatnama</strong> — Automatically create a Vakalatnama for this case after accepting. The client will be asked to digitally sign it.
+              </div>
+            </label>
+          </div>
+          {% endif %}
+
+          <div class="action-btns">
+            <button type="submit" class="btn-accept">✅ Accept Appointment</button>
+          </div>
+        </form>
+
+        <!-- Reject form -->
+        <form method="POST" style="padding:0 20px 20px;" id="rejectForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reject">
+          <div class="remarks-field" style="margin-bottom:10px;">
+            <label style="font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:5px;">Reason for Rejection</label>
+            <textarea name="lawyer_remarks" style="width:100%;padding:9px 13px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border2);border-radius:9px;font-size:12px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;resize:vertical;min-height:70px;line-height:1.5;" placeholder="e.g. Case outside my area of expertise. Please consult a specialist in..."></textarea>
+          </div>
+          <button type="submit" class="btn-reject" onclick="return confirm('Are you sure you want to reject this appointment?')">✕ Decline Appointment</button>
+        </form>
+
       </div>
     </div>
 
-    <form method="POST">
-      {% csrf_token %}
-      <div class="form-card">
-        <div class="form-card-head">
-          <div class="form-card-icon">⚖️</div>
-          <div>
-            <div class="form-card-title">Create Case</div>
-            <div class="form-card-sub">Fill in the case details to accept this appointment</div>
-          </div>
-        </div>
-        <div class="form-card-body">
-          <div class="info-banner">ℹ️ Accepting this appointment will automatically create a case and notify the client. You can update case details at any time from the case dashboard.</div>
-
-          <div class="sec-label">Case Information</div>
-          <div class="field">
-            <label>Case Title *</label>
-            <div class="field-wrap">
-              <input type="text" name="case_title" placeholder="e.g. State vs. {{ appointment.client.get_full_name|default:appointment.client.username }}" value="{{ appointment.client.get_full_name|default:appointment.client.username }} — Case" required>
-              <span class="field-icon">📝</span>
-            </div>
-          </div>
-          <div class="grid2">
-            <div class="field">
-              <label>Case Type *</label>
-              <div class="field-wrap">
-                <select name="case_type" required>
-                  <option value="" disabled selected>Select type</option>
-                  {% for val, label in case_types %}
-                    <option value="{{ val }}">{{ label }}</option>
-                  {% endfor %}
-                </select>
-                <span class="field-icon">⚖️</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Court Name</label>
-              <div class="field-wrap">
-                <input type="text" name="court_name" placeholder="e.g. Kerala High Court">
-                <span class="field-icon">🏛️</span>
-              </div>
-              <div class="field-hint">Leave blank if not known yet</div>
-            </div>
-          </div>
-          <div class="field">
-            <label>Case Number</label>
-            <div class="field-wrap">
-              <input type="text" name="case_number" placeholder="e.g. CRL/2024/1234  (court-assigned, optional)">
-              <span class="field-icon">🔢</span>
-            </div>
-            <div class="field-hint">You can add or update this once the court assigns a number</div>
-          </div>
-
-          <div class="sec-label" style="margin-top:24px;">Remarks to Client</div>
-          <div class="field">
-            <label>Acceptance Note</label>
-            <div class="field-wrap">
-              <textarea name="remarks" placeholder="e.g. Thank you for reaching out. I have reviewed your case and I am ready to represent you. Please bring all original documents on the visiting date."></textarea>
-            </div>
-            <div class="field-hint">This note will be visible to the client</div>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">✅ Accept &amp; Create Case</button>
-          <a href="{% url 'lawyer_appointments' %}" class="btn-secondary">Cancel</a>
-          <a href="{% url 'reject_appointment' appointment.pk %}" class="btn-danger">✕ Reject Instead</a>
-        </div>
-      </div>
-    </form>
   </div>
 </div>
 
-<script>
-  function lawyerSetTheme(t){document.body.classList.toggle('light-mode',t==='light');localStorage.setItem('lawyer_theme',t);document.getElementById('lDark').classList.toggle('active',t==='dark');document.getElementById('lLight').classList.toggle('active',t==='light');}
-  document.addEventListener('click',function(e){const s=document.getElementById('sidebar');if(s&&s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open');});
-  document.addEventListener('DOMContentLoaded',function(){lawyerSetTheme(localStorage.getItem('lawyer_theme')||'dark');});
-</script>
 </body>
 </html>

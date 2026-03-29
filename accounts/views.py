@@ -15,7 +15,9 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save(commit=False)
-            user.role = 'client'
+            user.role       = 'client'
+            user.first_name = form.cleaned_data.get('first_name', '').strip()
+            user.last_name  = form.cleaned_data.get('last_name',  '').strip()
             user.save()
             login(request, user)
             return redirect('home')

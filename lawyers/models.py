@@ -48,6 +48,11 @@ class LawyerProfile(models.Model):
 # 2. APPOINTMENT
 # ─────────────────────────────────────────────
 class Appointment(models.Model):
+        
+    CASE_CATEGORY_CHOICES = [
+        ('new',      'New Case / First Consultation'),
+        ('existing', 'Existing / Already Filed Case'),
+    ]
 
     STATUS_CHOICES = [
         ('pending',   'Pending'),
@@ -64,6 +69,12 @@ class Appointment(models.Model):
     reason            = models.TextField(help_text='Brief reason for appointment')
     status            = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pending')
     lawyer_remarks    = models.TextField(blank=True, help_text='Lawyer note on accept/reject')
+    case_category  = models.CharField(max_length=10, choices=CASE_CATEGORY_CHOICES, default='new', blank=True)
+    case_type      = models.CharField(max_length=20, choices=LawyerProfile.SPECIALIZATION_CHOICES, blank=True)
+    court_name     = models.CharField(max_length=150, blank=True, help_text='Court where case is filed')
+    case_number    = models.CharField(max_length=50,  blank=True, help_text='Court-assigned case number')
+    fir_number     = models.CharField(max_length=50,  blank=True, help_text='FIR number for criminal cases')
+    documents      = models.FileField(upload_to='appointment_docs/', blank=True, null=True)
     created_at        = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

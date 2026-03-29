@@ -509,13 +509,208 @@
 </div>
 
 <script>
+  /* ══════════════════════════════════════════
+     ADVOCHAT — LAWYER REGISTER VALIDATION
+  ══════════════════════════════════════════ */
+
+  /* ── Helpers ── */
+  function showErr(input, msg) {
+    let el = input.closest('.field').querySelector('.field-error');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'field-error';
+      input.closest('.field-wrap').insertAdjacentElement('afterend', el);
+    }
+    el.textContent = msg;
+    input.style.borderColor = '#ef4444';
+    input.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.12)';
+  }
+  function clearErr(input) {
+    const el = input.closest('.field').querySelector('.field-error');
+    if (el) el.textContent = '';
+    input.style.borderColor = '';
+    input.style.boxShadow = '';
+  }
+
+  /* ── Email: real-time as-you-type ── */
+  function validateEmail(input) {
+    const val = input.value.trim();
+    if (!val) { clearErr(input); return true; }
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!re.test(val)) {
+      showErr(input, 'Enter a valid email (e.g. name@lawfirm.com)');
+      return false;
+    }
+    clearErr(input); return true;
+  }
+
+  /* ── Phone: block non-digits, enforce exactly 10 ── */
+  function enforcePhone(input) {
+    let digits = input.value.replace(/\D/g, '');
+    if (digits.length > 10) digits = digits.slice(0, 10);
+    input.value = digits;
+    if (digits.length > 0 && digits.length < 10) {
+      showErr(input, `${digits.length}/10 digits entered`);
+    } else {
+      clearErr(input);
+    }
+  }
+  function validatePhone(input) {
+    const digits = input.value.replace(/\D/g, '');
+    if (input.value.trim() && digits.length !== 10) {
+      showErr(input, 'Phone number must be exactly 10 digits');
+      return false;
+    }
+    clearErr(input); return true;
+  }
+
+  /* ── Name fields: letters, spaces, hyphens, dots only ── */
+  function enforceName(input) {
+    const allowed = input.value.replace(/[^a-zA-Z\s\-\.]/g, '');
+    if (input.value !== allowed) input.value = allowed;
+    if (input.value && input.value.trim().length < 2) {
+      showErr(input, 'Must be at least 2 characters');
+    } else {
+      clearErr(input);
+    }
+  }
+
+  /* ── Username: must contain at least one letter ── */
+  function validateUsername(input) {
+    const val = input.value.trim();
+    if (!val) { clearErr(input); return true; }
+    if (!/[a-zA-Z]/.test(val)) {
+      showErr(input, 'Username must contain at least one letter');
+      return false;
+    }
+    if (val.length < 3) {
+      showErr(input, 'Username must be at least 3 characters');
+      return false;
+    }
+    clearErr(input); return true;
+  }
+
+  /* ── Bar Council ID: format XX/NNNN/YYYY (e.g. KL/1233/2000) ── */
+  function enforceBarId(input) {
+    /* Auto-uppercase state code, allow digits and slashes only after */
+    let val = input.value.toUpperCase();
+    /* Strip anything that isn't A-Z, digit, or slash */
+    val = val.replace(/[^A-Z0-9\/]/g, '');
+    /* Auto-insert slashes at positions 2 and after digits block */
+    const parts = val.split('/');
+    let rebuilt = '';
+    if (parts[0]) rebuilt = parts[0].slice(0, 2);                 /* State code: max 2 letters */
+    if (parts[1] !== undefined) rebuilt += '/' + parts[1].replace(/\D/g, '').slice(0, 6); /* Council number */
+    if (parts[2] !== undefined) rebuilt += '/' + parts[2].replace(/\D/g, '').slice(0, 4); /* Year */
+    if (input.value !== rebuilt) input.value = rebuilt;
+  }
+  function validateBarId(input) {
+    const val = input.value.trim();
+    if (!val) { clearErr(input); return true; }
+    /* Pattern: 1-3 uppercase letters / 1-6 digits / 4-digit year */
+    const re = /^[A-Z]{1,3}\/\d{1,6}\/\d{4}$/;
+    if (!re.test(val)) {
+      showErr(input, 'Format: XX/NUMBER/YEAR  e.g. KL/1233/2000');
+      return false;
+    }
+    const year = parseInt(val.split('/')[2]);
+    if (year < 1950 || year > new Date().getFullYear()) {
+      showErr(input, 'Year must be between 1950 and ' + new Date().getFullYear());
+      return false;
+    }
+    clearErr(input); return true;
+  }
+
+  /* ── Password match ── */
+  function validatePasswordMatch() {
+    const pw1 = document.getElementById('lpw1');
+    const pw2 = document.getElementById('lpw2');
+    if (!pw2.value) { clearErr(pw2); return true; }
+    if (pw1.value !== pw2.value) {
+      showErr(pw2, 'Passwords do not match');
+      return false;
+    }
+    clearErr(pw2); return true;
+  }
+
+  /* ── Wire everything up ── */
+  document.addEventListener('DOMContentLoaded', function () {
+    const emailInput    = document.querySelector('input[name="email"]');
+    const phoneInput    = document.querySelector('input[name="phone"]');
+    const firstInput    = document.querySelector('input[name="first_name"]');
+    const lastInput     = document.querySelector('input[name="last_name"]');
+    const usernameInput = document.querySelector('input[name="username"]');
+    const barIdInput    = document.querySelector('input[name="bar_council_id"]');
+    const pw2Input      = document.getElementById('lpw2');
+
+    /* Email — real-time */
+    if (emailInput) {
+      emailInput.addEventListener('input', () => validateEmail(emailInput));
+      emailInput.addEventListener('blur',  () => validateEmail(emailInput));
+    }
+
+    /* Phone — block chars + live counter */
+    if (phoneInput) {
+      phoneInput.addEventListener('input', () => enforcePhone(phoneInput));
+      phoneInput.addEventListener('keydown', (e) => {
+        const allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'];
+        if (!allowed.includes(e.key) && !/^\d$/.test(e.key)) e.preventDefault();
+      });
+      phoneInput.addEventListener('blur', () => validatePhone(phoneInput));
+    }
+
+    /* Name fields — letters only */
+    if (firstInput) {
+      firstInput.addEventListener('input', () => enforceName(firstInput));
+      firstInput.addEventListener('blur',  () => enforceName(firstInput));
+    }
+    if (lastInput) {
+      lastInput.addEventListener('input', () => enforceName(lastInput));
+      lastInput.addEventListener('blur',  () => enforceName(lastInput));
+    }
+
+    /* Username — must include a letter */
+    if (usernameInput) {
+      usernameInput.addEventListener('input', () => validateUsername(usernameInput));
+      usernameInput.addEventListener('blur',  () => validateUsername(usernameInput));
+    }
+
+    /* Bar Council ID — format enforcer */
+    if (barIdInput) {
+      barIdInput.addEventListener('input', () => enforceBarId(barIdInput));
+      barIdInput.addEventListener('blur',  () => validateBarId(barIdInput));
+    }
+
+    /* Password confirm — real-time */
+    if (pw2Input) {
+      pw2Input.addEventListener('input', validatePasswordMatch);
+      pw2Input.addEventListener('blur',  validatePasswordMatch);
+    }
+
+    /* Block submit if anything invalid */
+    const form = document.getElementById('lawyerForm');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        let ok = true;
+        if (emailInput    && !validateEmail(emailInput))       ok = false;
+        if (phoneInput    && !validatePhone(phoneInput))       ok = false;
+        if (firstInput    && !firstInput.value.trim())         { showErr(firstInput, 'First name is required'); ok = false; }
+        if (usernameInput && !validateUsername(usernameInput)) ok = false;
+        if (barIdInput    && !validateBarId(barIdInput))       ok = false;
+        if (!validatePasswordMatch())                           ok = false;
+        if (!ok) e.preventDefault();
+      });
+    }
+  });
+
+  /* ── Toggle password visibility ── */
   function togglePw(id, el) {
     const input = document.getElementById(id);
     if (input.type === 'password') { input.type = 'text'; el.textContent = '🙈'; }
     else { input.type = 'password'; el.textContent = '👁'; }
   }
 
-  /* Update progress bar as user fills form */
+  /* ── Progress bar ── */
   const inputs = document.querySelectorAll('input[required], select[required]');
   inputs.forEach(inp => inp.addEventListener('input', updateProgress));
 

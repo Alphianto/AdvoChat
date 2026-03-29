@@ -228,45 +228,82 @@ def lawyer_dashboard(request):
 # ─────────────────────────────────────────────────────────────
 @login_required
 def accept_appointment(request, pk):
-    lawyer      = get_object_or_404(LawyerProfile, user=request.user)
-    appointment = get_object_or_404(Appointment, pk=pk, lawyer=lawyer)
-
+    lawyer  = get_object_or_404(LawyerProfile, user=request.user)
+    appt    = get_object_or_404(Appointment, pk=pk, lawyer=lawyer)
+ 
     if request.method == 'POST':
-        appointment.status         = 'accepted'
-        appointment.lawyer_remarks = request.POST.get('remarks', '')
-        appointment.save()
-
-        client_display = appointment.client.get_full_name() or appointment.client.username
-        case = Case.objects.create(
-            appointment = appointment,
-            client      = appointment.client,
-            lawyer      = lawyer,
-            case_type   = request.POST.get('case_type', 'other'),
-            case_title  = request.POST.get('case_title', f'Case — {client_display}'),
-            court_name  = request.POST.get('court_name', ''),
-            case_number = request.POST.get('case_number', ''),
-            start_date  = appointment.visiting_date,
-            status      = 'active',
-        )
-
-        Notification.objects.create(
-            user       = appointment.client,
-            notif_type = 'appointment_accepted',
-            title      = f'Your appointment with Adv. {lawyer.full_name} was accepted!',
-            message    = appointment.lawyer_remarks or 'Your appointment has been accepted.',
-            link       = f'/lawyers/client/case/{case.pk}/',
-        )
-
-        messages.success(request, 'Appointment accepted and case created.')
+        action          = request.POST.get('action')
+        lawyer_remarks  = request.POST.get('lawyer_remarks', '').strip()
+        revised_fee     = request.POST.get('revised_fee', '').strip()
+        gen_vaka        = request.POST.get('generate_vakalatnama') == '1'
+ 
+        if action == 'accept':
+            appt.status = 'accepted'
+            appt.lawyer_remarks = lawyer_remarks
+            appt.save()
+ 
+            # Use client-provided court info for existing cases
+            court_name  = appt.court_name  if appt.case_category == 'existing' else ''
+            case_number = appt.case_number if appt.case_category == 'existing' else ''
+ 
+            # Create the Case
+            case = Case.objects.create(
+                appointment       = appt,
+                client            = appt.client,
+                lawyer            = lawyer,
+                case_type         = appt.case_type or lawyer.specialization,
+                case_title        = f"{appt.client.get_full_name() or appt.client.username} — Case",
+                court_name        = court_name,
+                case_number       = case_number,
+                status            = 'active',
+                start_date        = appt.visiting_date,
+            )
+ 
+            # Apply revised fee if provided
+            if revised_fee:
+                try:
+                    case.consultation_fee_override = float(revised_fee)
+                except ValueError:
+                    pass
+ 
+            # Auto-generate Vakalatnama for court cases
+            if gen_vaka and appt.case_type in ['criminal', 'civil', 'family', 'property']:
+                Vakalatnama.objects.get_or_create(
+                    case=case,
+                    defaults={
+                        'client_name':    appt.client.get_full_name() or appt.client.username,
+                        'client_address': '',
+                        'lawyer_name':    lawyer.full_name,
+                        'court_name':     court_name or '[Court TBD]',
+                        'powers_granted': 'To appear, plead, and act on my behalf in all proceedings related to the above case.',
+                    }
+                )
+ 
+            # Notify client
+            fee_msg = f" The consultation fee has been revised to ₹{revised_fee}." if revised_fee else ""
+            Message.objects.create(
+                sender   = request.user,
+                receiver = appt.client,
+                case     = case,
+                content  = f"Your appointment has been accepted!{fee_msg} {lawyer_remarks}".strip(),
+            )
+            messages.success(request, 'Appointment accepted and case created.')
+ 
+        elif action == 'reject':
+            appt.status = 'rejected'
+            appt.lawyer_remarks = lawyer_remarks
+            appt.save()
+ 
+            Message.objects.create(
+                sender   = request.user,
+                receiver = appt.client,
+                content  = f"Your appointment request was declined. {lawyer_remarks}".strip(),
+            )
+            messages.info(request, 'Appointment declined.')
+ 
         return redirect('lawyer_dashboard')
-
-    ctx = _lawyer_sidebar_ctx(lawyer)
-    ctx.update({
-        'appointment': appointment,
-        'case_types':  Case.CASE_TYPE_CHOICES,
-        'active_page': 'appointments',
-    })
-    return render(request, 'lawyers/accept_appointment.html', ctx)
+ 
+    return render(request, 'lawyers/accept_appointment.html', {'appointment': appt})
 
 
 # ─────────────────────────────────────────────────────────────
@@ -274,28 +311,8 @@ def accept_appointment(request, pk):
 # ─────────────────────────────────────────────────────────────
 @login_required
 def reject_appointment(request, pk):
-    lawyer      = get_object_or_404(LawyerProfile, user=request.user)
-    appointment = get_object_or_404(Appointment, pk=pk, lawyer=lawyer)
-
-    if request.method == 'POST':
-        appointment.status         = 'rejected'
-        appointment.lawyer_remarks = request.POST.get('remarks', '')
-        appointment.save()
-
-        Notification.objects.create(
-            user       = appointment.client,
-            notif_type = 'appointment_rejected',
-            title      = f'Your appointment with Adv. {lawyer.full_name} was not accepted.',
-            message    = appointment.lawyer_remarks or 'Unfortunately your appointment was rejected.',
-            link       = '/lawyers/client/dashboard/',
-        )
-
-        messages.success(request, 'Appointment rejected.')
-        return redirect('lawyer_dashboard')
-
-    ctx = _lawyer_sidebar_ctx(lawyer)
-    ctx.update({'appointment': appointment, 'active_page': 'appointments'})
-    return render(request, 'lawyers/reject_appointment.html', ctx)
+    # Redirect to accept page — rejection is now handled there
+    return redirect('accept_appointment', pk=pk)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -543,26 +560,49 @@ def lawyer_appointments_view(request):
 @login_required
 def book_appointment(request, lawyer_pk):
     lawyer = get_object_or_404(LawyerProfile, pk=lawyer_pk, is_verified=True)
-
-    if not is_client(request.user):
-        messages.error(request, 'Only clients can book appointments.')
-        return redirect('lawyer_profile_public', pk=lawyer_pk)
-
+ 
     if request.method == 'POST':
-        Appointment.objects.create(
+        visiting_date  = request.POST.get('visiting_date')
+        visiting_time  = request.POST.get('visiting_time') or None
+        reason         = request.POST.get('reason', '').strip()
+        case_category  = request.POST.get('case_category', 'new')
+        case_type      = request.POST.get('case_type', '')
+        court_name     = request.POST.get('court_name', '').strip()
+        case_number    = request.POST.get('case_number', '').strip()
+        fir_number     = request.POST.get('fir_number', '').strip()
+        documents      = request.FILES.get('documents')
+ 
+        if not visiting_date or not reason:
+            messages.error(request, 'Please fill in all required fields.')
+            return render(request, 'lawyers/book_appointment.html', {'lawyer': lawyer})
+ 
+        appt = Appointment.objects.create(
             client        = request.user,
             lawyer        = lawyer,
-            visiting_date = request.POST.get('visiting_date'),
-            visiting_time = request.POST.get('visiting_time') or None,
-            reason        = request.POST.get('reason'),
+            visiting_date = visiting_date,
+            visiting_time = visiting_time,
+            reason        = reason,
+            case_category = case_category,
+            case_type     = case_type,
+            court_name    = court_name,
+            case_number   = case_number,
+            fir_number    = fir_number,
         )
-        messages.success(request, f'Appointment request sent to {lawyer.full_name}.')
+        if documents:
+            appt.documents = documents
+            appt.save()
+ 
+        # Notify lawyer via Message
+        Message.objects.create(
+            sender   = request.user,
+            receiver = lawyer.user,
+            content  = f"New appointment request from {request.user.get_full_name() or request.user.username} for {visiting_date}. Case: {case_type or 'Not specified'}.",
+        )
+ 
+        messages.success(request, 'Appointment request submitted! The lawyer will review and respond soon.')
         return redirect('client_dashboard')
-
-    return render(request, 'lawyers/book_appointment.html', {
-        'lawyer': lawyer,
-        'today':  timezone.now().date(),
-    })
+ 
+    return render(request, 'lawyers/book_appointment.html', {'lawyer': lawyer})
 
 
 # ─────────────────────────────────────────────────────────────
