@@ -278,6 +278,20 @@
                 </div>
                 <div class="ni-right">{% if not notif.is_read %}<span class="ni-unread"></span>{% endif %}</div>
               </a>
+              {% elif notif.notif_type == 'new_review' %}
+   <a href="{{ notif.link|default:'#' }}" class="notif-card {% if not notif.is_read %}uc-other{% endif %}" style="animation-delay:{{ forloop.counter0 }}00ms;">
+     <div class="ni-icon" style="background:rgba(245,158,11,0.14);">⭐</div>
+     <div class="ni-body">
+       <div class="ni-title">{{ notif.title }}</div>
+       {% if notif.message %}<div class="ni-msg">{{ notif.message|truncatechars:120 }}</div>{% endif %}
+       <div class="ni-link">View all reviews →</div>
+       <div class="ni-meta">
+         <span class="ni-time">{{ notif.created_at|timesince }} ago</span>
+         <span class="ni-pill" style="background:rgba(245,158,11,0.12);color:#fcd34d;">New Review</span>
+       </div>
+     </div>
+     <div class="ni-right">{% if not notif.is_read %}<span class="ni-unread" style="background:var(--amber);"></span>{% endif %}</div>
+   </a>
 
             {% else %}
               <a href="{{ notif.link|default:'#' }}" class="notif-card {% if not notif.is_read %}uc-other{% endif %}" style="animation-delay:{{ forloop.counter0 }}00ms;">
@@ -308,6 +322,7 @@
         <div class="empty-text">You're all caught up!</div>
       </div>
     {% endif %}
+    
 
   </div>
 </div>

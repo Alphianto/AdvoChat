@@ -50,4 +50,6 @@ urlpatterns = [
     path('case/<int:case_pk>/chat/send/',       views.send_chat_message,        name='send_chat_message'),
     path('case/<int:case_pk>/chat/poll/',       views.poll_chat_messages,       name='poll_chat_messages'),
     path('case/<int:case_pk>/vakalatnama/lawyer-sign/', views.lawyer_sign_vakalatnama, name='lawyer_sign_vakalatnama'),
+    path('client/case/<int:case_pk>/rate/', views.rate_lawyer, name='rate_lawyer'),
+    path('reviews/', views.lawyer_reviews, name='lawyer_reviews'),
 ]

@@ -376,6 +376,9 @@ def add_hearing(request, case_pk):
         )
 
         messages.success(request, 'Hearing record added.')
+        new_status = request.POST.get('case_status', case.status)
+        if new_status in ['closed', 'disposed']:
+            return redirect('rate_lawyer', case_pk=case.pk)  # ← new
         return redirect('lawyer_case_detail', pk=case.pk)
 
     ctx = _lawyer_sidebar_ctx(lawyer)
@@ -697,32 +700,6 @@ def acknowledge_vakalatnama(request, case_pk):
 
 
 # ─────────────────────────────────────────────────────────────
-# CLIENT: Submit Review
-# ─────────────────────────────────────────────────────────────
-@login_required
-def submit_review(request, lawyer_pk):
-    lawyer = get_object_or_404(LawyerProfile, pk=lawyer_pk)
-
-    if request.method == 'POST':
-        Review.objects.update_or_create(
-            client=request.user, lawyer=lawyer,
-            defaults={
-                'rating':  int(request.POST.get('rating', 5)),
-                'comment': request.POST.get('comment', ''),
-            }
-        )
-        reviews = lawyer.reviews.all()
-        count   = reviews.count()
-        if count > 0:
-            lawyer.rating = sum(r.rating for r in reviews) / count
-            lawyer.save()
-        messages.success(request, 'Review submitted. Thank you!')
-        return redirect('client_case_detail', pk=request.POST.get('case_pk'))
-
-    return redirect('lawyer_profile_public', pk=lawyer_pk)
-
-
-# ─────────────────────────────────────────────────────────────
 # LAWYER: Inbox / Notifications
 # ─────────────────────────────────────────────────────────────
 @login_required
@@ -978,4 +955,138 @@ def lawyer_sign_vakalatnama(request, case_pk):
         messages.success(request, 'Vakalatnama countersigned successfully.')
     return redirect('lawyer_case_detail', pk=case.pk)
 
+# ─────────────────────────────────────────────────────────────
+# CLIENT: Submit Review
+# ─────────────────────────────────────────────────────────────
 
+@login_required
+def rate_lawyer(request, case_pk):
+    """Show the review/rating page for a closed or settled case."""
+    if not is_client(request.user):
+        return redirect('home')
+ 
+    case = get_object_or_404(Case, pk=case_pk, client=request.user)
+ 
+    # Only allow rating when case is closed/disposed (not active)
+    RATEABLE = ['closed', 'disposed']
+    if case.status not in RATEABLE:
+        messages.warning(request, "You can only rate a lawyer after the case is closed.")
+        return redirect('client_case_detail', pk=case_pk)
+ 
+    existing = Review.objects.filter(client=request.user, lawyer=case.lawyer).first()
+ 
+    return render(request, 'lawyers/rate_lawyer.html', {
+        'case':            case,
+        'already_reviewed': existing is not None,
+        'review':          existing,
+        # Pass a list of ints so template can {% for i in review_stars %}★{% endfor %}
+        'review_stars':    list(range(existing.rating)) if existing else [],
+        'active_page':     'cases',
+    })
+
+
+@login_required
+def submit_review(request, lawyer_pk):
+    lawyer = get_object_or_404(LawyerProfile, pk=lawyer_pk)
+ 
+    if request.method == 'POST':
+        rating  = int(request.POST.get('rating', 5))
+        comment = request.POST.get('comment', '').strip()
+        case_pk = request.POST.get('case_pk')
+ 
+        Review.objects.update_or_create(
+            client=request.user, lawyer=lawyer,
+            defaults={
+                'rating':  rating,
+                'comment': comment,
+                # Optional: store case FK if your Review model has case field
+                # 'case': Case.objects.filter(pk=case_pk).first(),
+            }
+        )
+ 
+        # Recalculate lawyer average rating
+        reviews = lawyer.reviews.all()
+        count   = reviews.count()
+        if count > 0:
+            lawyer.rating = sum(r.rating for r in reviews) / count
+            lawyer.save()
+ 
+        messages.success(request, 'Review submitted — thank you!')
+ 
+        # Redirect back so the JS success modal can fire (or fallback to case detail)
+        if case_pk:
+            return redirect('rate_lawyer', case_pk=case_pk)
+        return redirect('client_cases')
+ 
+    return redirect('lawyer_profile_public', pk=lawyer_pk)
+
+
+# ── PART A: lawyer_reviews VIEW ───────────────────────────────
+# Paste this as a NEW function in lawyers/views.py
+ 
+from datetime import timedelta   # already imported in your file
+from django.utils import timezone  # already imported
+ 
+@login_required
+def lawyer_reviews(request):
+    """Lawyer sees all their received reviews with stats."""
+    if not is_lawyer(request.user):
+        return redirect('home')
+ 
+    lawyer = get_object_or_404(LawyerProfile, user=request.user)
+ 
+    # All reviews for this lawyer, newest first
+    all_reviews = lawyer.reviews.all().order_by('-created_at')
+ 
+    # Filter by star rating
+    stars_filter = request.GET.get('stars', 'all')
+    if stars_filter == '5':
+        reviews = all_reviews.filter(rating=5)
+    elif stars_filter == '4':
+        reviews = all_reviews.filter(rating=4)
+    elif stars_filter == '3':
+        reviews = all_reviews.filter(rating=3)
+    elif stars_filter == 'low':
+        reviews = all_reviews.filter(rating__lte=2)
+    else:
+        reviews = all_reviews
+ 
+    # ── Stats ──────────────────────────────────────────────────
+    total_reviews = all_reviews.count()
+    avg_rating    = lawyer.rating or 0          # already stored on model
+    avg_rating_int = int(round(avg_rating))
+ 
+    # Reviews this calendar month
+    now = timezone.now()
+    recent_count = all_reviews.filter(
+        created_at__year=now.year,
+        created_at__month=now.month,
+    ).count()
+ 
+    # Per-star breakdown for the bar chart (5 → 1, descending)
+    star_breakdown = []
+    for s in range(5, 0, -1):
+        cnt = all_reviews.filter(rating=s).count()
+        pct = int((cnt / total_reviews * 100)) if total_reviews else 0
+        star_breakdown.append({'stars': s, 'count': cnt, 'pct': pct})
+ 
+    # Add helper ranges to each review object so the template can render stars
+    # (safer than adding model methods — works without touching models.py)
+    for r in reviews:
+        r.star_range       = range(r.rating)
+        r.empty_star_range = range(5 - r.rating)
+ 
+    ctx = _lawyer_sidebar_ctx(lawyer)
+    ctx.update({
+        'reviews':       reviews,
+        'stars_filter':  stars_filter,
+        'total_reviews': total_reviews,
+        'avg_rating':    avg_rating,
+        'avg_rating_int':avg_rating_int,
+        'recent_count':  recent_count,
+        'star_breakdown':star_breakdown,
+        'five_range':    range(5),     # for the big star display
+        'active_page':   'reviews',
+    })
+    return render(request, 'lawyers/lawyer_reviews.html', ctx)
+ 
